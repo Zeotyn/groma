@@ -60,7 +60,7 @@ Decisions the code shows that no ADR covers. The code shows what was chosen, not
 
 ## Code map draft
 
-Ready for `docs/architecture.md`. Every item names a path; every edge carries graphify's tag (`INFERRED` for edges read from imports when the code map is degraded).
+Ready for `docs/architecture.md`. Every item names a path; every edge carries graphify's tag (`AMBIGUOUS` becomes `INFERRED`; `INFERRED` also for edges read from imports when the code map is degraded).
 
 | Kind | Name | Tag | Evidence |
 |---|---|---|---|

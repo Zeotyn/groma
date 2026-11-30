@@ -265,3 +265,46 @@ swap() { awk -v old="$2" -v new="$3" '!d && $0 == old { print new; d = 1; next }
   run sh "$S" "$Q" "$D/vision.md"
   [ "$status" -eq 0 ]
 }
+
+@test "extensionless files with a line number count as paths; a word with a dot after the tag does not" {
+  swap "$D/concept.md" "Configuration comes from environment variables (INFERRED, src/config.ts)." "Built from a Dockerfile (EXTRACTED Dockerfile:1)."
+  run sh "$S" "$Q" "$D/concept.md"
+  [ "$status" -eq 0 ]
+  swap "$D/concept.md" "Built from a Dockerfile (EXTRACTED Dockerfile:1)." "The operator earns money. INFERRED from Node.js usage."
+  run sh "$S" "$Q" "$D/concept.md"
+  [ "$status" -eq 1 ]
+  assert_output_contains "Crosscutting concepts: no provenance"
+}
+
+@test "an evidence cell needs a path or a source" {
+  swap "$D/concept.md" "| Create invoices | Not yet documented. | EXTRACTED src/routes/invoices.ts:12 |" "| Create invoices | Saves time | INFERRED |"
+  run sh "$S" "$Q" "$D/concept.md"
+  [ "$status" -eq 1 ]
+  assert_output_contains "Key capabilities: row without evidence"
+}
+
+@test "Not yet documented. next to other prose fails" {
+  swap "$D/concept.md" "Not yet documented." "Not yet documented.\nThe operator earns money from ads."
+  run sh "$S" "$Q" "$D/concept.md"
+  [ "$status" -eq 1 ]
+  assert_output_contains "Solution strategy: Not yet documented. next to other text"
+}
+
+@test "a tagged table row does not cover untagged prose in the same section" {
+  printf '\nThe api module is responsible for billing.\n' > "$D/extra"
+  awk -v f="$D/extra" '/^## Runtime view$/ { while ((getline l < f) > 0) print l; print "" } 1' "$D/architecture.md" > "$D/a.md" && mv "$D/a.md" "$D/architecture.md"
+  run sh "$S" "$Q" "$D/architecture.md"
+  [ "$status" -eq 1 ]
+  assert_output_contains "Building blocks: no provenance"
+}
+
+@test "a pointer must name an open entry of the doc's own group" {
+  printf '\nOpen question: concept-1 in docs/_groma/open-questions.md\n' >> "$D/vision.md"
+  run sh "$S" "$Q" "$D/vision.md"
+  [ "$status" -eq 1 ]
+  assert_output_contains "open question concept-1 belongs to another doc"
+  sed 's/^`open`$/`answered`/' "$Q" > "$Q.tmp" && mv "$Q.tmp" "$Q"
+  run sh "$S" "$Q" "$D/concept.md"
+  [ "$status" -eq 1 ]
+  assert_output_contains "open question concept-1 is answered"
+}

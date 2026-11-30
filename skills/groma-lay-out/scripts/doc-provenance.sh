@@ -5,13 +5,17 @@
 #
 # The checked sections per doc (vision, concept, glossary, architecture, risks,
 # by file name) are the "Sections" table of references/provenance.md, next to
-# this script's folder. A checked section needs a `Source:` line with a path or
-# `interview, <date>`, an EXTRACTED or INFERRED tag with a path,
-# `Not yet documented.` or `Not applicable: <reason>`. A section whose only
-# content is tables with an Evidence column needs none of them, but each row of
-# such a table needs evidence. A table without an Evidence column counts as
-# prose. A row with `Not yet documented.` in its first cell passes in both.
-# Every `Open question: <id>` line must name an entry of the open-questions file.
+# this script's folder. A path is a token with a `/`, a file extension or a
+# `:<line>` (`src/`, `package.json`, `Dockerfile:1`). A checked section needs a
+# `Source:` line starting with a path or `interview, <date>`, an EXTRACTED or
+# INFERRED tag directly followed by a path, `Not yet documented.` or
+# `Not applicable: <reason>`; the last two stand alone, next to no other text.
+# A section whose only content is tables with an Evidence column (and diagrams)
+# needs none of them, but each row of such a table needs a path, a tag with a
+# path or `interview, <date>` in its Evidence cell. A table without an Evidence
+# column counts as prose. A row with `Not yet documented.` in its first cell
+# passes in both. Every `Open question: <id>` line must name an open entry of
+# the open-questions file whose id prefix is the doc's name.
 #
 # Output, tab-separated:
 #   error<TAB><file>:<line><TAB><message>   per problem (line 0: the whole file)
@@ -27,18 +31,39 @@ Q=$1; shift
 LC_ALL=C awk -v table="$TABLE" -v q="$Q" '
 function trim(t) { sub(/^[ \t]+/, "", t); sub(/[ \t\r]+$/, "", t); return t }
 function bad(where, msg) { printf "error\t%s\t%s\n", where, msg; errs++ }
-function has_path(t) { return t ~ /[A-Za-z0-9_-]+[.\/][A-Za-z0-9_]/ }
-function is_marker(t,   v) {
-  if (t == "Not yet documented." || t ~ /^\| *Not yet documented\. *\|/) return 1
-  if (t ~ /^Not applicable: *[^ ]/) return 1
-  if (t ~ /^Source:/) { v = substr(t, 8); return v ~ /interview, [0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]/ || has_path(v) }
-  return t ~ /(^|[^A-Za-z])(EXTRACTED|INFERRED)([^A-Za-z]|$)/ && has_path(t)
+function is_path(p) {
+  sub(/^[(`"]+/, "", p); sub(/[.,;:)`"]+$/, "", p)
+  if (p ~ /^[A-Za-z0-9_.\/-]+:[0-9]+(-[0-9]+)?$/) return 1
+  return p ~ /^[A-Za-z0-9_.\/-]+$/ && (p ~ /\// || p ~ /[A-Za-z0-9_-]\.[A-Za-z0-9]+$/)
+}
+function dated(t) { return t ~ /interview, [0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]/ }
+function tagged(t,   m) { # a tag directly followed by a path
+  while (match(t, /(EXTRACTED|INFERRED)[ ,:(]+[^ ,;)]+/)) {
+    m = substr(t, RSTART, RLENGTH); sub(/^(EXTRACTED|INFERRED)[ ,:(]+/, "", m)
+    if (is_path(m)) return 1
+    t = substr(t, RSTART + RLENGTH)
+  }
+  return 0
+}
+function evidence(t,   n, w, i) {
+  if (tagged(t) || dated(t)) return 1
+  n = split(t, w, /[ ,;]+/)
+  for (i = 1; i <= n; i++) if (is_path(w[i])) return 1
+  return 0
+}
+function is_open_marker(t) { return t == "Not yet documented." || t ~ /^Not applicable: *[^ ]/ || t ~ /^\| *Not yet documented\. *\|/ }
+function is_marker(t,   w) {
+  if (is_open_marker(t)) return 1
+  if (t ~ /^Source:/) { split(substr(t, 8), w, /[ ,]+/); return dated(t) || is_path(w[1]) || is_path(w[2]) }
+  return tagged(t)
 }
 function close_sec() {
   if (checked) {
     seen[sec] = 1
     if (!marker && (prose || !rows))
       bad(file ":" sline, sec ": no provenance (Source: line, tag with a path, Not yet documented. or Not applicable: <reason>)")
+    else if (open_m && prose > open_m)
+      bad(file ":" sline, sec ": Not yet documented. next to other text")
   }
   checked = 0; intable = 0
 }
@@ -59,7 +84,8 @@ BEGIN {
   }
   while ((getline l < q) > 0) {
     l = trim(l)
-    if (l ~ /^### /) { split(substr(l, 5), w, " "); ids[w[1]] = 1 }
+    if (l ~ /^### /) { split(substr(l, 5), w, " "); id = w[1]; ids[id] = "?"; continue }
+    if (id != "" && ids[id] == "?" && l ~ /^`[a-z]+`$/) ids[id] = substr(l, 2, length(l) - 2)
   }
   for (i = 1; i < ARGC; i++) {
     if ((getline l < ARGV[i]) < 0) { bad(ARGV[i] ":0", "file not found"); delete ARGV[i]; continue }
@@ -76,35 +102,36 @@ skip { next }
 { line = trim($0) }
 FNR == 1 && line == "---" { fm = 1; next }
 fm { if (line == "---") fm = 0; next }
+/^(```|~~~)/ { fence = !fence; next }
+fence { next }
 line ~ /^Open question:/ {
-  split(line, w, " "); if (!(w[3] in ids)) bad(file ":" FNR, "open question " w[3] " not in " q)
+  split(line, w, " "); p = w[3]; sub(/-[0-9]+$/, "", p)
+  if (!(w[3] in ids)) bad(file ":" FNR, "open question " w[3] " not in " q)
+  else if (p != doc) bad(file ":" FNR, "open question " w[3] " belongs to another doc")
+  else if (ids[w[3]] != "open") bad(file ":" FNR, "open question " w[3] " is " ids[w[3]] "; remove the pointer")
   next
 }
-/^(```|~~~)/ { fence = !fence; prose++; next }
-fence { prose++; next }
 line ~ /^## / {
   close_sec(); sec = substr(line, 4); sline = FNR
-  checked = ((doc, sec) in want); marker = 0; prose = 0; rows = 0
+  checked = ((doc, sec) in want); marker = 0; prose = 0; rows = 0; open_m = 0
   next
 }
 !checked { next }
 line == "" { intable = 0; next }
-is_marker(line) { marker = 1 }
 line ~ /^\|/ {
   n = split(line, c, "|")
   if (!intable) {
     intable = 1; ev = 0
     for (i = 2; i < n; i++) if (trim(c[i]) == "Evidence") ev = i
-    if (!ev) prose++
     next
   }
-  if (!ev) { prose++; next }
   if (line ~ /^\|[ \t:|-]+$/) next
+  if (!ev) { prose++; if (is_open_marker(line)) open_m++; if (is_marker(line)) marker = 1; next }
   rows++
-  if (trim(c[ev]) == "" && trim(c[2]) != "Not yet documented.") bad(file ":" FNR, sec ": row without evidence")
+  if (!evidence(trim(c[ev])) && trim(c[2]) != "Not yet documented.") bad(file ":" FNR, sec ": row without evidence")
   next
 }
-{ intable = 0; prose++ }
+{ intable = 0; prose++; if (is_open_marker(line)) open_m++; if (is_marker(line)) marker = 1 }
 END {
   close_doc()
   if (errs) { printf "summary\terrors=%d\n", errs; exit 1 }

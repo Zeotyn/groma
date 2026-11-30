@@ -13,8 +13,7 @@ sources: [{{sources}}]
 
 ```mermaid
 flowchart LR
-  user([{{primary_user}}]) --> system[{{project_name}}]
-  {{context_edges: one line per external system from the code map draft, `system --> ext[(Name)]`, `-.->` for an INFERRED one; no line without one}}
+  {{context_edges: `user([<stated users>]) --> system[<project name>]` only when vision states the users, else `system[<project name>]`; then one line per external system from the code map draft, `system --> ext[(Name)]`, `-.->` for an INFERRED one; no line without one}}
 ```
 
 {{context: users as stated, and the external systems the code map draft names, each with its tag and path}}

@@ -13,7 +13,7 @@ Turn the doc questions groma left open into doc text in the user's own words, or
 
 Paths are relative to this skill folder unless they start with `<project>`. The open-questions file is `<project>/docs/_groma/open-questions.md`; its format is [references/open-questions.md](references/open-questions.md), the pointer and `Source:` lines are in [references/provenance.md](references/provenance.md).
 
-**Writes.** Write only `<project>/docs/_groma/open-questions.md` and, in the doc named by an answered entry's `Becomes` field, the target section's pointer lines and the doc's `last_reviewed`. Leave every other file and every other line unchanged (AGENTS.md exception, ADR 0088).
+**Writes.** Write only `<project>/docs/_groma/open-questions.md` and, in the doc named by a resolved entry's `Becomes` field, that entry's open marker (below), the glossary row's Evidence cell and the doc's `last_reviewed`. Leave every other file and every other line unchanged (AGENTS.md exception, ADR 0088).
 
 ## Sources
 
@@ -27,15 +27,18 @@ Paths are relative to this skill folder unless they start with `<project>`. The 
 
 ## Answers
 
-The target is the doc and section of the entry's `Becomes` field. Its open marker is the line `Open question: <id> in docs/_groma/open-questions.md` and the `Not yet documented.` line right above it; in the glossary, the pointer line below the table and the `Not yet documented.` cell (meaning or "Not to be confused with") of the term's row.
+The target is the doc and section of the entry's `Becomes` field. Its open marker is the line `Open question: <id> in docs/_groma/open-questions.md`, plus:
+- vision, concept: the `Not yet documented.` line right above it;
+- architecture (Building blocks): nothing more, the pointer stands alone;
+- glossary: for `glossary:<term>` the Meaning cell of that term's row, for `glossary:<a>-vs-<b>` the "Not to be confused with" cell of both rows, each reading `Not yet documented.`.
 
-- **Answer**: replace the open marker with the user's words and a line `Source: interview, <YYYY-MM-DD>`; in the glossary, write the words into the cell, add `interview, <date>` to the row's Evidence cell and remove the pointer line. Set the doc's `last_reviewed` to today. The entry becomes `answered`, with `<doc path> › <section>` as the "Resolved" result.
+- **Answer**: replace the pointer line (vision, concept: and the line above it) with the user's words and a line `Source: interview, <YYYY-MM-DD>`. In the glossary, write the words into the marked cells instead (for `<a>-vs-<b>`, each row names the other term and the stated difference), add `interview, <date>` to those rows' Evidence cells and remove the pointer line. Set the doc's `last_reviewed` to today. The entry becomes `answered`, with `<doc path> › <section>` as the "Resolved" result.
 - **Pointer line missing** (the user edited the doc since): write nothing to the doc. Show the answer as text to paste, and set the entry to `answered` with the result "not written: pointer line missing".
-- **Not applicable**: replace the open marker with `Not applicable: <the user's reason>` and set the entry to `dismissed` with that reason.
+- **Not applicable**: replace the pointer line (vision, concept: and the line above it) with `Not applicable: <the user's reason>`; in the glossary and architecture, only remove the pointer line. Set the entry to `dismissed` with that reason.
 - **Don't know** or **skip**: change nothing; the entry stays open for the next run.
 
 ## Files
 
 After each answered or dismissed entry, update the open-questions file by the format reference: the entry's status line in place, a row `| <id> | <result> | <date> |` in "Resolved" (replacing `None yet.`), the counts table and `updated`. Never change other entries.
 
-At the end of the run, run `sh scripts/open-questions.sh --check <file>` and `sh scripts/doc-provenance.sh <file> <each doc you changed>`; fix your own edits until both print `summary<TAB>ok`. Then print the state line and the files written.
+At the end of the run, run `sh scripts/open-questions.sh --check <file>` and, when you changed a doc, `sh scripts/doc-provenance.sh <file> <each doc you changed>`. Fix errors on lines you wrote until they are gone; list errors on other lines for the user without fixing them (they are the user's text). Then print the state line and the files written.

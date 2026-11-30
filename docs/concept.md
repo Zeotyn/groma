@@ -18,8 +18,9 @@ groma ships knowledge and procedure, not parsers. Each step is a Markdown skill 
 | Capability | What it gives the user |
 |---|---|
 | Detect (`groma-detect`) | Greenfield or brownfield verdict with evidence; integration strategy and commit style recommended from the git history |
-| Survey (`groma-survey`) | Read-only code map, ADR and docs harvest, stale-doc check, style tools, conventions and editorconfig drift, findings report; map first with read caps, in a subagent where the agent has one |
-| Lay out (`groma-lay-out`) | A complete `docs/` tree (including `code-style.md`) with freshness frontmatter and MADR 4.0 ADRs; style tool configs and ADRs after the interview |
+| Survey (`groma-survey`) | Read-only code map, ADR and docs harvest, stale-doc check, style tools, conventions and editorconfig drift, decision candidates, findings report; map first with read caps, in a subagent where the agent has one |
+| Lay out (`groma-lay-out`) | A complete `docs/` tree (including `code-style.md`) with freshness frontmatter and MADR 4.0 ADRs; style tool configs and ADRs after the interview; decision candidates as open questions in `docs/_groma/open-questions.md` |
+| Decisions (`groma-adrs`) | `/groma-adrs` asks why the decisions seen in the code were made, at most five per run, and writes accepted ADRs from the answers only; "grown, not decided" is dismissed without an ADR |
 | Methodology (`groma-methodology`) | OpenSpec, Spec Kit, BMAD or GSD set up non-interactively, plus the `<type><N>-<slug>` change convention and milestones as sections of `docs/roadmap.md` |
 | Skills (`groma-skills`) | Curated third-party skills per category, installed project-scoped |
 | Agents (`groma-agents`) | One canonical `AGENTS.md` and pointer files for each agent |
@@ -30,6 +31,7 @@ groma ships knowledge and procedure, not parsers. Each step is a Markdown skill 
 ## Crosscutting concepts
 
 - **Additive writes.** groma creates files only at free paths plus `.groma/` and `docs/_groma/`. Proposed edits to existing files become snippets in the findings report.
+- **Ask, don't guess.** Onboarding writes only what a file or the user said. A statement groma could only guess, such as why the code uses PostgreSQL, becomes an open question in `docs/_groma/open-questions.md`, not content in a doc or ADR; `/groma-adrs` asks the decisions later, and answered and dismissed entries are never asked again.
 - **Pending instead of failing.** Installs that cannot run go into `.groma/install.sh` and the step is marked `pending`.
 - **Freshness.** Every generated doc has `last_reviewed`, `review_after_days` and `sources`; `freshness.sh` compares them with git history. A source commit makes a doc stale only when it is newer than the doc and falls on a day after `last_reviewed`, so a review covers the commits of its own day.
 - **Living docs.** Every change updates the docs whose `sources` it touches and records design decisions with alternatives as ADRs (`origin: <change>#D<n>`). `docs-impact.sh` reports what is missing; `docs.gate` (`off`, `remind`, `review`, `strict`) sets how hard groma-loop enforces it. A doc may be exempted with a task line `Docs: <path> unchanged, because <reason>`.

@@ -6,7 +6,13 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Breaking
+
+- Decisions are asked, not derived (change C19). On a project without ADRs, groma-survey no longer writes ADRs with `status: proposed` for the decisions it sees in the code (runtime, framework, persistence, API style, build and deployment, test approach): the code shows what was chosen, never why, and the derived context, drivers and options read like recorded decisions. The survey now lists them as decision candidates in the findings report, groma-lay-out writes them into the new file `docs/_groma/open-questions.md` (stable ids and keys, a counts table, a "Resolved" table, so a re-run never asks twice), and the `/groma` summary explains why and names `/groma-adrs` as the next action. The finding "no ADRs at all" drops from `high` to `medium`. Style-tool ADRs list only the tools the interview showed, or "No alternatives recorded.". Existing projects keep their derived ADRs untouched until you run `/groma-adrs`. ADRs 0079 to 0083.
+
 ### Added
+
+- Decision interview `/groma-adrs` (change C19): a new skill in the full plugin and the `groma-docs` bundle. It asks one question per message, at most five decisions per run: deliberate decisions become accepted ADRs in your words ("Not yet documented." where you said nothing, "No alternatives recorded." without alternatives), "grown, not decided" is dismissed without an ADR, "don't know" and "skip" stay open. It also settles ADRs an earlier groma derived from code (`status: proposed`, no `origin`): rewritten in place on yes, `rejected` on grown. `open-questions.sh` lists, counts and checks the open-questions file.
 
 - Repository offer and first commit (change C18). Outside a git work tree, `/groma` and `npx groma-cli init` ask "Set up a git repository here?" (recommended for greenfield, not for brownfield; `--git init|skip`); yes runs `git init` on `main` and writes a `.gitignore` from the new stack table `references/gitignore.md` only when none exists. A folder inside a parent repository names it and asks whether to use it (`--git use|init`). Before the summary, a repository without commits is offered a first commit `chore: set up project with groma <version>` with your git identity (`--commit yes|no`); without an identity nothing is committed and the next action names the commands. A declined repository is recorded as `git.enabled: false`: AGENTS.md gets no Git workflow section, groma-loop skips its git steps, and `docs-impact.sh` reports ADR candidates with a `note` instead of failing outside git or before the first commit. ADRs 0075 to 0078.
 

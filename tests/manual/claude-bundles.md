@@ -14,7 +14,7 @@ Time: about 15 minutes. Costs one survey run and one review-loop start.
 
 | # | Bundle | Step | Expected | Result |
 |---|---|---|---|---|
-| 1 | `groma-docs` | `claude plugin install groma-docs@groma`, then `claude plugin details groma-docs@groma` | Skills (3): groma-detect, groma-lay-out, groma-survey | ☐ |
+| 1 | `groma-docs` | `claude plugin install groma-docs@groma`, then `claude plugin details groma-docs@groma` | Skills (4): groma-adrs, groma-detect, groma-lay-out, groma-survey | ☐ |
 | 2 | `groma-docs` | In `/tmp/groma-bundles/node-prisma`: snapshot with `sh tests/invariant/checksum.sh snapshot <fx> <fx>.manifest`, then ask "survey this repository" | `docs/_groma/findings-<date>.md` exists with a findings table; no other groma skill was offered or needed | ☐ |
 | 3 | `groma-docs` | `sh tests/invariant/checksum.sh verify <fx> <fx>.manifest` | no existing file changed | ☐ |
 | 4 | `groma-loop` | `claude plugin uninstall groma-docs@groma`, `claude plugin install groma-loop@groma`, then in `/tmp/groma-bundles/loop-openspec` ask "groma-loop: propose a change that adds a health endpoint" | the loop starts; a step that needs groma-lay-out or groma-methodology names `npx skills add Zeotyn/groma --skill <name>` and is skipped, not failed | ☐ |

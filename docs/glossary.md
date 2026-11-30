@@ -36,6 +36,8 @@ One term per row. Use these terms in code, docs and conversations. If a term mea
 | Docs impact | Docs whose `sources` changed in a change while the doc did not, plus decisions without an ADR | `docs-impact.sh` | stale docs |
 | Docs gate | `docs.gate` level: `off`, `remind`, `review` (default), `strict` | config | the tests gate |
 | ADR candidate | A design decision with alternatives (or `ADR: yes`) that needs an ADR with `origin: <change>#D<n>` | living docs | an accepted ADR |
+| Decision candidate | A decision the survey sees in the code (runtime, framework, persistence, API style, build and deployment, test approach) that no ADR covers, with key, what was chosen and evidence paths; recorded instead of an ADR | `groma-survey`, findings report | ADR candidate, a decision of a change |
+| Open question | An entry of `docs/_groma/open-questions.md`: a statement groma could only guess, with id, status (`open`, `answered`, `dismissed`), key, evidence, the question and its target | `groma-lay-out`, `groma-adrs` | an `unconfirmed` finding, which the survey asks during `/groma` |
 | Code style | `docs/code-style.md`: tools table (config, check, fix), conventions, decisions | `groma-lay-out`, `groma-loop` | the rules inside a tool config, which the doc links but never copies |
 | Style tool | A formatter or linter from `code-style-tools.md`, detected by its config file or chosen in the interview | `groma-survey`, `groma-lay-out` | a catalog skill |
 | Convention | A style rule no tool enforces, tagged `EXTRACTED` (from configuration) or `INFERRED` (from a code sample) with a path | code style | a tool rule |

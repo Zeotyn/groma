@@ -45,7 +45,7 @@ skills_of() {
 @test "groma-docs installs only detect, survey, lay-out and adrs" {
   run skills_of groma-docs
   [ "$status" -eq 0 ]
-  [ "$output" = "$(printf 'groma-adrs\ngroma-detect\ngroma-lay-out\ngroma-survey')" ]
+  [ "$output" = "$(printf 'groma-adrs\ngroma-detect\ngroma-docs\ngroma-lay-out\ngroma-survey')" ]
 }
 
 @test "groma-loop installs only groma-loop" {

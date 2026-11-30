@@ -58,6 +58,14 @@ Decisions the code shows that no ADR covers. The code shows what was chosen, not
 | Path | Maps to | Freshness |
 |---|---|---|
 
+## Code map draft
+
+Ready for `docs/architecture.md`. Every item names a path; every edge carries graphify's tag (`INFERRED` for edges read from imports when the code map is degraded).
+
+| Kind | Name | Tag | Evidence |
+|---|---|---|---|
+| {{code_map_kind: module / entry point / external system (only when configuration or a dependency names it) / edge `<from> -> <to>`}} | {{code_map_name}} | {{code_map_tag: EXTRACTED or INFERRED}} | {{code_map_path}} |
+
 ## Data model draft
 
 {{data_model: entities, relationships and tags, ready to be used for docs/data-model.md}}

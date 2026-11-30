@@ -176,3 +176,12 @@ report() { # file handoff-lines...
   run sh "$S"
   [ "$status" -eq 2 ]
 }
+
+@test "the template has a Code map draft, so a report without it fails" {
+  grep -q '^## Code map draft$' "$T"
+  report "$BATS_TEST_TMPDIR/r.md" "- one finding"
+  grep -v '^## Code map draft$' "$BATS_TEST_TMPDIR/r.md" > "$BATS_TEST_TMPDIR/s.md"
+  run sh "$S" "$BATS_TEST_TMPDIR/s.md"
+  [ "$status" -eq 1 ]
+  assert_output_contains "missing${TAB}## Code map draft"
+}

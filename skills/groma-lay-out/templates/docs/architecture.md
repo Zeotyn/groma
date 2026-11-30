@@ -14,28 +14,45 @@ sources: [{{sources}}]
 ```mermaid
 flowchart LR
   user([{{primary_user}}]) --> system[{{project_name}}]
-  system --> ext[(External system)]
+  {{context_edges: one line per external system from the code map draft, `system --> ext[(Name)]`, `-.->` for an INFERRED one; no line without one}}
 ```
 
-{{context: users and external systems the project talks to}}
+{{context: users as stated, and the external systems the code map draft names, each with its tag and path}}
+
+Source: {{source: `<path>:<line>` or `interview, <date>`; drop this line when the section reads Not yet documented. or every statement carries a tag with a path}}
 
 ## Containers
 
 | Container | Technology | Responsibility | Evidence |
 |---|---|---|---|
-| {{container}} | {{technology}} | {{responsibility}} | {{path}} |
+| {{container}} | {{technology}} | {{responsibility: as stated, else Not yet documented.}} | {{path: EXTRACTED or INFERRED with a path}} |
 
 ## Building blocks
 
-{{modules: main modules or packages and how they depend on each other}}
+```mermaid
+flowchart LR
+  {{module_edges: one line per dependency edge of the code map draft, `a --> b` for EXTRACTED, `a -.-> b` (dashed) for INFERRED}}
+```
+
+| From | To | Tag | Evidence |
+|---|---|---|---|
+| {{from}} | {{to}} | {{tag: EXTRACTED or INFERRED, from the code map draft}} | {{edge_path}} |
+
+{{modules: main modules and entry points from the code map draft, each with its tag and path; responsibilities and boundaries only as stated}}
+
+Source: {{source: `<path>:<line>` or `interview, <date>`; drop this line when the section reads Not yet documented. or every statement carries a tag with a path}}
 
 ## Runtime view
 
-{{runtime: one or two important flows, step by step}}
+{{runtime: one or two important flows, step by step, read from code with tags and paths or stated}}
+
+Source: {{source: `<path>:<line>` or `interview, <date>`; drop this line when the section reads Not yet documented. or every statement carries a tag with a path}}
 
 ## Deployment
 
-{{deployment: where and how it runs; "Not yet documented" is fine}}
+{{deployment: where and how it runs, read from configuration with tags and paths or stated}}
+
+Source: {{source: `<path>:<line>` or `interview, <date>`; drop this line when the section reads Not yet documented. or every statement carries a tag with a path}}
 
 ## Decisions
 

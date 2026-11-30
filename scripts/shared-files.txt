@@ -34,3 +34,8 @@ skills/groma-adrs/references/open-questions.md -> skills/groma-lay-out/reference
 skills/groma-adrs/scripts/open-questions.sh -> skills/groma-lay-out/scripts/open-questions.sh
 # groma-adrs: ADR template
 skills/groma-lay-out/templates/adr-template.md -> skills/groma-adrs/templates/adr-template.md
+# groma-docs: open-questions format and check, provenance rule and check (c20)
+skills/groma-adrs/references/open-questions.md -> skills/groma-docs/references/open-questions.md
+skills/groma-adrs/scripts/open-questions.sh -> skills/groma-docs/scripts/open-questions.sh
+skills/groma-lay-out/references/provenance.md -> skills/groma-docs/references/provenance.md
+skills/groma-lay-out/scripts/doc-provenance.sh -> skills/groma-docs/scripts/doc-provenance.sh

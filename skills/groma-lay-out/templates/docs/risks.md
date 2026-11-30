@@ -9,8 +9,8 @@ sources: []
 
 # Risks and technical debt
 
-| Id | Risk or debt | Likelihood | Impact | Mitigation | Owner | Status |
-|---|---|---|---|---|---|---|
-| R1 | {{risk}} | low/medium/high | low/medium/high | {{mitigation}} | {{owner}} | open |
+## Risks
 
-Findings from groma surveys (stale docs, data-model drift, missing ADRs) can be copied here once confirmed.
+| Id | Risk or debt | Likelihood | Impact | Mitigation | Owner | Status | Evidence |
+|---|---|---|---|---|---|---|---|
+| R1 | {{risk: a high or medium survey finding that is a real risk or debt}} | not rated | {{impact: the finding's severity}} | {{mitigation: the finding's suggested action}} | TBD | open | {{risk_evidence: `findings-<date>.md#<row>` and the finding's evidence paths}} |

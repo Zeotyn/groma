@@ -24,5 +24,5 @@ Optional slots (only when listed in `docs.optional` of `.groma/config.yaml`): `c
 - `{{owner}}`: `git config user.name`, else `TBD`.
 - `{{project_name}}`: from config, else the folder name.
 - `{{sources}}`: comma-separated code and config paths the doc describes (from the survey), else leave the list empty. Never docs paths or change folders such as `openspec/changes/`.
-- `{{name: hint}}`: replace with real content following the hint. Unknown content: write `Not yet documented.`; in tables, drop the placeholder row and add `| Not yet documented. | | |` only if the table would be empty.
+- `{{name: hint}}`: replace with real content following the hint; in vision, concept, glossary, architecture and risks only stated or code-read content (groma-lay-out's `references/provenance.md`). Unknown content: write `Not yet documented.`, plus the `Open question: <id> in docs/_groma/open-questions.md` line for a section with a question; in tables, drop the placeholder row and add `| Not yet documented. | | |` only if the table would be empty. A `Source:` line whose section reads `Not yet documented.` is dropped.
 - `{{status:<slot>}}`, `{{reviewed:<slot>}}` in the index: the slot doc's frontmatter `status` and `last_reviewed`, or `-` for docs without frontmatter.

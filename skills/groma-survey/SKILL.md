@@ -1,6 +1,6 @@
 ---
 name: groma-survey
-description: Read-only survey of an existing repository - code map, docs and ADR harvest, stale docs, data model from migrations, code style and editorconfig drift, findings report. Use for brownfield onboarding, "what is in this repo", missing or outdated docs, or when /groma finds existing code.
+description: Read-only survey of an existing repository - code map, docs, ADRs, stale docs, data model, code-style drift, findings report. Use for brownfield onboarding, "what is in this repo", outdated docs, or when /groma finds existing code.
 ---
 
 # groma-survey
@@ -35,7 +35,8 @@ Listing a tree and running a script open no file. At a cap, stop reading that ca
    - graphify installed: when `<project>/graphify-out/` already exists, read its report. Otherwise run graphify on `<project>` from `<project>/.groma/` as the working directory (graphify writes `graphify-out/` into its working directory), then read `<project>/.groma/graphify-out/GRAPH_REPORT.md` (god nodes, communities).
    - repomix chosen: `npx --yes repomix@1.18.1 --compress --output <project>/.groma/repomix.xml`, then read that file.
    - neither: read the tree, manifests and entry points; mark the code map `degraded`.
-   Done when you can name the main modules, their dependencies, entry points and external systems, each with a path as evidence, and know which files each later step will open.
+   Write the map into the report's "Code map draft", one row each: the main modules and entry points with a path; external systems only when configuration or a dependency names them (`docker-compose.yml`, a database URL key, a client library); every dependency edge between modules as `<from> -> <to>` with graphify's tag (`EXTRACTED` or `INFERRED`) and the path that shows it. Edges read from imports (repomix or degraded) are `INFERRED`. Responsibilities, purposes and boundaries are not on the map: the code does not show them.
+   Done when the draft holds the main modules, their dependencies, entry points and external systems, each with a path as evidence, and you know which files each later step will open.
 
 3. **ADR harvest.** Apply every row of [references/adr-sources.md](references/adr-sources.md). Done when every candidate location was checked and each ADR found has path, number, title, status, date.
 

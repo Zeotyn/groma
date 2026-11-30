@@ -12,9 +12,9 @@
     {
       "name": "groma-docs",
       "source": "./",
-      "description": "Docs part of groma only: greenfield/brownfield detection, read-only survey, docs/ with ADRs. No methodology or catalog installers.",
+      "description": "Docs part of groma only: greenfield/brownfield detection, read-only survey, docs/ with ADRs, decision and doc interviews. No methodology or catalog installers.",
       "version": "0.4.0",
-      "skills": ["./skills/groma-detect", "./skills/groma-survey", "./skills/groma-lay-out", "./skills/groma-adrs"]
+      "skills": ["./skills/groma-detect", "./skills/groma-survey", "./skills/groma-lay-out", "./skills/groma-adrs", "./skills/groma-docs"]
     },
     {
       "name": "groma-loop",

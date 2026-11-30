@@ -799,3 +799,69 @@ def test_adrs_vendored_to_lay_out():
     for f in ("references/open-questions.md", "scripts/open-questions.sh"):
         assert (f"skills/groma-adrs/{f}", f"skills/groma-lay-out/{f}") in pairs
     assert ("skills/groma-lay-out/templates/adr-template.md", "skills/groma-adrs/templates/adr-template.md") in pairs
+
+
+# --- groma-docs and provenance (c20) ---
+
+PROSE = ("vision", "concept", "glossary", "architecture", "risks")
+
+
+def provenance_fixture(root, template_line="{{problem: hint}}\n\nSource: {{source: hint}}"):
+    for f in check.DOCS_FILES:
+        write(root / "skills/groma-docs" / f, "x\n")
+    for d in PROSE:
+        write(root / f"skills/groma-lay-out/templates/docs/{d}.md",
+              f"---\ntitle: T\nlast_reviewed: {{{{today}}}}\n---\n\n# T\n\n## Problem\n\n{template_line}\n\n"
+              "| A | Evidence |\n|---|---|\n| {{a}} | {{path}} |\n\n```mermaid\nflowchart LR\n  a --> b\n```\n")
+    write(root / "skills/groma-survey/templates/findings.md", "# r\n\n## Code map draft\n\n{{code_map}}\n")
+
+
+def test_provenance_valid_pass(tmp_path):
+    provenance_fixture(tmp_path)
+    check.check_provenance(tmp_path)
+    assert check.errors == []
+
+
+def test_provenance_shipped_files_pass():
+    check.check_provenance()
+    assert check.errors == []
+
+
+def test_provenance_groma_docs_files_required(tmp_path):
+    provenance_fixture(tmp_path)
+    (tmp_path / "skills/groma-docs/scripts/doc-provenance.sh").unlink()
+    check.check_provenance(tmp_path)
+    assert any("skills/groma-docs/scripts/doc-provenance.sh: missing" in e for e in check.errors)
+
+
+def test_provenance_template_static_text_fails(tmp_path):
+    provenance_fixture(tmp_path, "Describe only what applies: security, error handling.")
+    check.check_provenance(tmp_path)
+    assert any("templates/docs/vision.md:10" in e and "static text" in e for e in check.errors)
+
+
+def test_provenance_architecture_decisions_link_allowed(tmp_path):
+    provenance_fixture(tmp_path)
+    p = tmp_path / "skills/groma-lay-out/templates/docs/architecture.md"
+    p.write_text(p.read_text() + "\n## Decisions\n\nArchitecture decisions are recorded in [adr/](adr/README.md).\n")
+    check.check_provenance(tmp_path)
+    assert check.errors == []
+
+
+def test_provenance_findings_template_needs_code_map_draft(tmp_path):
+    provenance_fixture(tmp_path)
+    write(tmp_path / "skills/groma-survey/templates/findings.md", "# r\n\n## Data model draft\n")
+    check.check_provenance(tmp_path)
+    assert any("'## Code map draft' missing" in e for e in check.errors)
+
+
+def test_groma_docs_bundle_has_groma_docs():
+    assert "groma-docs" in check.BUNDLES["groma-docs"]
+
+
+def test_provenance_files_vendored_to_groma_docs():
+    pairs = check.shared_pairs()
+    for src in ("skills/groma-adrs/references/open-questions.md", "skills/groma-adrs/scripts/open-questions.sh",
+                "skills/groma-lay-out/references/provenance.md", "skills/groma-lay-out/scripts/doc-provenance.sh"):
+        consumer = "skills/groma-docs/" + src.split("/", 2)[2]
+        assert (src, consumer) in pairs

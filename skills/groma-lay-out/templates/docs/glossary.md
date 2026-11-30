@@ -9,8 +9,8 @@ sources: []
 
 # Glossary
 
-One term per row. Use these terms in code, docs and conversations. If a term means different things in different parts of the system, add one row per context.
+## Terms
 
-| Term | Meaning | Context | Not to be confused with |
-|---|---|---|---|
-| {{term}} | {{meaning}} | {{context}} | {{distinct_from}} |
+| Term | Meaning | Context | Not to be confused with | Evidence |
+|---|---|---|---|---|
+| {{term: one term per row, one row per context when a term means different things in different parts}} | {{meaning: as stated, else Not yet documented.}} | {{context}} | {{distinct_from: only a stated difference, else empty}} | {{term_evidence: EXTRACTED or INFERRED with a path for a term from the code; the source of a stated meaning}} |

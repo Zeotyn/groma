@@ -258,3 +258,49 @@ tens() { # file resolved-row-id
   assert_output_contains "error${TAB}${n}${TAB}Resolved row adr-4: entry is still open"
   [ "${lines[${#lines[@]}-1]}" = "summary${TAB}errors=1" ]
 }
+
+doc_entry() { # id title status key evidence becomes
+  printf '### %s · %s\n\n`%s`\n\n- Key: %s\n- Evidence: %s\n- Ask: What should this say?\n- Becomes: %s\n\n' "$1" "$2" "$3" "$4" "$5" "$6"
+}
+
+five_groups() { # file
+  {
+    printf -- '---\ngenerated_by: groma\nupdated: 2026-11-30\n---\n\n# Open questions\n\nExplanation.\n\n'
+    printf '| Group | Open | Answered | Dismissed |\n|---|---|---|---|\n'
+    printf '| Decisions | 1 | 0 | 0 |\n| Vision | 1 | 0 | 1 |\n| Concept | 1 | 0 | 0 |\n| Glossary | 0 | 1 | 0 |\n| Architecture | 1 | 0 | 0 |\n\n'
+    printf '## Decisions\n\n'
+    entry adr-1 "PostgreSQL for persistence" open adr:persistence
+    printf '## Vision\n\n'
+    doc_entry vision-1 "Goals" open vision:goals none "docs/vision.md › Goals"
+    doc_entry vision-2 "Non-goals" dismissed vision:non-goals none "docs/vision.md › Non-goals"
+    printf '## Concept\n\n'
+    doc_entry concept-1 "Solution strategy" open concept:strategy README.md:1 "docs/concept.md › Solution strategy"
+    printf '## Glossary\n\n'
+    doc_entry glossary-1 "Item vs. Product" answered glossary:item-vs-product "src/models/item.ts, src/models/product.ts" "docs/glossary.md › Item, Product"
+    printf '## Architecture\n\n'
+    doc_entry architecture-1 "Billing boundary" open architecture:billing src/billing/index.ts "docs/architecture.md › Building blocks"
+    printf '## Resolved\n\n| Id | Result | Date |\n|---|---|---|\n| vision-2 | no non-goals yet | 2026-11-30 |\n| glossary-1 | docs/glossary.md › Item, Product | 2026-11-30 |\n'
+  } > "$1"
+}
+
+@test "doc groups list, count and check like decisions" {
+  five_groups "$BATS_TEST_TMPDIR/q.md"
+  run sh "$S" "$BATS_TEST_TMPDIR/q.md"
+  [ "$status" -eq 0 ]
+  [ "${#lines[@]}" -eq 6 ]
+  [ "${lines[1]}" = "vision-1${TAB}open${TAB}vision:goals${TAB}Goals" ]
+  [ "${lines[4]}" = "glossary-1${TAB}answered${TAB}glossary:item-vs-product${TAB}Item vs. Product" ]
+  run sh "$S" --counts "$BATS_TEST_TMPDIR/q.md"
+  [ "$output" = "$(printf 'Decisions\t1\t0\t0\nVision\t1\t0\t1\nConcept\t1\t0\t0\nGlossary\t0\t1\t0\nArchitecture\t1\t0\t0')" ]
+  run sh "$S" --check "$BATS_TEST_TMPDIR/q.md"
+  [ "$status" -eq 0 ]
+  [ "$output" = "summary${TAB}ok" ]
+}
+
+@test "--check flags a key repeated across groups" {
+  five_groups "$BATS_TEST_TMPDIR/q.md"
+  sed 's/^- Key: architecture:billing$/- Key: concept:strategy/' "$BATS_TEST_TMPDIR/q.md" > "$BATS_TEST_TMPDIR/r.md"
+  run sh "$S" --check "$BATS_TEST_TMPDIR/r.md"
+  [ "$status" -eq 1 ]
+  assert_output_contains "key concept:strategy repeats: concept-1, architecture-1"
+}

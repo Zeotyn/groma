@@ -140,6 +140,24 @@ elif has "$P/.groma/config.yaml" '^project_type: *brownfield'; then
   no "survey report present (docs/_groma/findings-*.md with generated_by: groma-survey)"
 fi
 
+# --- provenance of the prose docs groma created (c20) --------------------------------
+prose=""
+for d in vision concept glossary architecture risks; do
+  if printf '%s\n' "$new_files" | grep -qxF "$P/docs/$d.md"; then prose="$prose $P/docs/$d.md"; fi
+done
+if [ -n "$prose" ]; then
+  # shellcheck disable=SC2086
+  check "created prose docs pass doc-provenance.sh" sh "$ROOT/skills/groma-lay-out/scripts/doc-provenance.sh" "$P/docs/_groma/open-questions.md" $prose
+fi
+case "$FX" in
+  node-prisma|java-flyway|python-django-stale-docs|go-no-db)
+    # no fixture states goals or a strategy, so groma asks instead of writing them
+    n=$(sh "$ROOT/skills/groma-adrs/scripts/open-questions.sh" --counts "$P/docs/_groma/open-questions.md" 2>/dev/null |
+      awk -F'\t' '$1 == "Vision" || $1 == "Concept" { s += $2 } END { print s + 0 }')
+    if [ "$n" -ge 1 ]; then ok "open doc questions in Vision or Concept ($n)"; else no "open doc questions in Vision or Concept (found 0)"; fi
+    ;;
+esac
+
 # --- per fixture -------------------------------------------------------------------
 case "$FX" in
   empty|de-empty)

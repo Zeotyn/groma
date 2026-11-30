@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Structure checks for the groma repository (test level 1).
 
-Usage: uv run --with pyyaml python tests/structure/check.py [skills|links|published|catalog|agents|methodologies|manifests|bundles|hooks|versions|code-style|shared|handoffs|user-language|git-off|adrs|all]
+Usage: uv run --with pyyaml python tests/structure/check.py [skills|links|published|catalog|agents|methodologies|manifests|bundles|hooks|versions|code-style|shared|handoffs|user-language|git-off|adrs|provenance|all]
 Exit code 0 when all selected checks pass, 1 otherwise.
 """
 from __future__ import annotations
@@ -369,7 +369,7 @@ def check_manifests(root: Path = ROOT) -> None:
 # so their skills are prefixed `groma:` and the bundles are alternatives.
 BUNDLES: dict[str, list[str] | None] = {
     "groma": None,
-    "groma-docs": ["groma-detect", "groma-survey", "groma-lay-out", "groma-adrs"],
+    "groma-docs": ["groma-detect", "groma-survey", "groma-lay-out", "groma-adrs", "groma-docs"],
     "groma-loop": ["groma-loop"],
 }
 
@@ -780,6 +780,46 @@ def check_adrs(root: Path = ROOT) -> None:
         err(f"{FINDINGS_TEMPLATE}: '## Proposed ADRs' still present; the survey records decision candidates")
 
 
+DOCS_FILES = ["SKILL.md", "references/open-questions.md", "references/provenance.md",
+              "scripts/open-questions.sh", "scripts/doc-provenance.sh"]
+PROSE_TEMPLATES = ["vision", "concept", "glossary", "architecture", "risks"]
+STATIC_OK = {("architecture", "## Decisions")}  # a link groma always creates, no guidance
+
+
+def check_provenance(root: Path = ROOT) -> None:
+    """groma-docs ships its files; prose templates hold no static guidance; the survey hands over a code map (c20)."""
+    for f in DOCS_FILES:
+        if not (root / "skills/groma-docs" / f).is_file():
+            err(f"skills/groma-docs/{f}: missing")
+    for name in PROSE_TEMPLATES:
+        rel = f"skills/groma-lay-out/templates/docs/{name}.md"
+        path = root / rel
+        if not path.is_file():
+            err(f"{rel}: missing")
+            continue
+        fm = fence = False
+        section = ""
+        for n, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+            s = line.strip()
+            if n == 1 and s == "---":
+                fm = True
+                continue
+            if fm:
+                fm = s != "---"
+                continue
+            if s.startswith(("```", "~~~")):
+                fence = not fence
+                continue
+            if s.startswith("## "):
+                section = s
+            if fence or not s or s.startswith(("#", "|")) or "{{" in s or (name, section) in STATIC_OK:
+                continue
+            err(f"{rel}:{n}: static text outside a placeholder; move the guidance into a placeholder hint")
+    template = root / FINDINGS_TEMPLATE
+    if template.is_file() and "## Code map draft" not in template.read_text(encoding="utf-8").splitlines():
+        err(f"{FINDINGS_TEMPLATE}: '## Code map draft' missing")
+
+
 CHECKS = {
     "skills": check_skills,
     "links": check_links,
@@ -797,6 +837,7 @@ CHECKS = {
     "user-language": check_user_language,
     "git-off": check_git_off,
     "adrs": check_adrs,
+    "provenance": check_provenance,
 }
 
 

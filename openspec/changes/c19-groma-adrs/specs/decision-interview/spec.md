@@ -16,14 +16,14 @@ The `groma-adrs` skill asks the people on a project why the decisions visible in
 - **THEN** `/groma-adrs` does not ask about it
 
 ### Requirement: One decision at a time
-For each item the skill SHALL first show the decision and its evidence paths, then ask "Was this decided deliberately?" with the options yes, grown (not decided), don't know and skip. Only on yes it SHALL ask why, and then which alternatives were considered, accepting "none". It SHALL ask one question per message and handle at most five items per run, then print the state ("<n> recorded, <n> dismissed, <n> open") and offer to continue.
+For each item the skill SHALL first show the decision and its evidence paths, then ask "Was this decided deliberately?" with the options yes, grown (not decided), don't know and skip. Only on yes it SHALL ask why, and then which alternatives were considered, accepting "none". It SHALL ask one question per message, ask only for what the user's replies have not yet given, name no example reason, answer or alternative, and handle at most five items per run, counting items answered with don't know or skip, then print the state ("<n> recorded, <n> dismissed, <n> open") and offer to continue.
 
 #### Scenario: Six candidates
 - **WHEN** six decisions are open
 - **THEN** the run asks about five, prints the state and asks whether to continue with the sixth
 
 ### Requirement: Answers become ADRs only from the user's words
-On yes, the skill SHALL write an ADR from the MADR template with `status: accepted`, `decision-makers` from the user's answer or git identity, the evidence paths, the reason as the user gave it in the justification and context, and as considered options only the alternatives the user named; with none named it SHALL write "No alternatives recorded." Template sections the answers do not fill SHALL read "Not yet documented.". For an open-questions entry it SHALL create the ADR numbered after the highest existing one; for an earlier derived ADR it SHALL rewrite that file in place, keeping its number and file name. The ADR index SHALL list the result.
+On yes, the skill SHALL write an ADR from the MADR template with `status: accepted`, `decision-makers` from the user's answer or git identity, the evidence paths, the reason as the user gave it in the justification and context, and as considered options only the alternatives the user named; with none named it SHALL write "No alternatives recorded." Template sections the answers do not fill SHALL read "Not yet documented.". For an open-questions entry it SHALL create the ADR numbered after the highest existing one; for an earlier derived ADR it SHALL rewrite that file in place, keeping its number and file name, and build its content from the template and this run's answers only, without the "Derived by groma" line or any earlier section. The ADR index SHALL list the result.
 
 #### Scenario: Deliberate with reason
 - **WHEN** the user answers yes, "we needed transactions across invoices and payments", and "MongoDB"

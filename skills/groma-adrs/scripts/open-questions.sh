@@ -9,7 +9,9 @@
 #   --counts   <group><TAB><open><TAB><answered><TAB><dismissed>   per group, from the entries
 #   --check    error<TAB><line><TAB><message>   per problem: an id or key that
 #              repeats, an unknown or missing status, a missing field, a counts
-#              row that disagrees with the entries or is missing; then
+#              row that disagrees with the entries or is missing, a resolved
+#              entry without a Resolved row, a Resolved row whose id matches
+#              no entry or whose entry is still open; then
 #              summary<TAB>ok or summary<TAB>errors=<n>
 # A missing file prints nothing and exits 0. Exit 1 when --check finds a
 # problem, 2 on a usage error.
@@ -32,6 +34,7 @@ function close_entry(   i) {
   if (st == "") bad(hline, id ": status missing")
   for (i = 1; i <= 4; i++) if (!(F[i] in got)) bad(hline, id ": field " F[i] " missing")
   if (mode == "list") printf "%s\t%s\t%s\t%s\n", id, st, key, title
+  status_of[id] = st
   if (st == "answered" || st == "dismissed") { need[id] = st; need_line[id] = hline }
   id = ""
 }
@@ -87,7 +90,9 @@ id != "" && line ~ /^- [A-Za-z]+:/ {
   next
 }
 inres && line ~ /^\|/ {
-  split(line, c, "|"); resolved[trim(c[2])] = 1
+  split(line, c, "|"); r = trim(c[2])
+  if (r == "Id" || r ~ /^[-: ]*$/) next
+  resolved[r] = 1; res_line[r] = NR
   next
 }
 !h2 && line ~ /^\|/ {
@@ -108,6 +113,10 @@ END {
   }
   if (mode == "check") {
     for (r in need) if (!(r in resolved)) bad(need_line[r], r ": " need[r] " but no row in Resolved")
+    for (r in resolved) {
+      if (!(r in id_line)) bad(res_line[r], "Resolved row " r " matches no entry")
+      else if (status_of[r] == "open") bad(res_line[r], "Resolved row " r ": entry is still open")
+    }
     for (g in row) if (!(g in seen_group)) bad(row_line[g], "counts row " g " has no section")
     if (errs) { printf "summary\terrors=%d\n", errs; exit 1 }
     print "summary\tok"

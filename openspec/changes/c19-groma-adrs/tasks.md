@@ -36,3 +36,12 @@
 - [x] Docs: `docs/code-style.md` unchanged, because the change adds no style tool and no convention; the new script follows the existing POSIX sh rules
 - [x] Docs: `docs/risks.md` unchanged, because the new bundle member adds no risk; the risk of unanswered decisions is in design.md and ADR 0079
 - [x] Docs: `docs/vision.md` unchanged, because the README edits list a new skill and do not change who groma is for or what it promises
+
+## 7. Review round 1
+
+- [x] 7.1 `skills/groma-adrs/SKILL.md`: an earlier derived ADR answered yes is rebuilt from the template and this run's answers only; the "Derived by groma" line and every old section are left out, only number, file name and `evidence` carry over; same rule in the decision-interview spec
+- [x] 7.2 `skills/groma-adrs/SKILL.md`: a "Writes" paragraph allows only new ADR files, earlier derived ADRs after an answer, `docs/adr/README.md` and `docs/_groma/open-questions.md`, and leaves ADRs with an `origin` line or a status other than `proposed` unchanged
+- [x] 7.3 `skills/groma-adrs/SKILL.md` interview: exactly one question per message, what the user already said counts as answered and only the missing part is asked, no example reasons, answers or alternatives; same rule in the decision-interview spec
+- [x] 7.4 `skills/groma-adrs/SKILL.md`: every item asked counts toward the five per run, don't know and skip included; same in the decision-interview spec
+- [x] 7.5 `tests/scripts/open-questions.bats`: a CRLF fixture lists and checks like LF; `adr-1` and `adr-10` are matched exactly in listing and in the Resolved check
+- [x] 7.6 `open-questions.sh --check` flags a Resolved row whose id matches no entry and one whose entry is still `open` (tests first, red, then the fix); header and separator rows of the Resolved table are skipped; groma-lay-out copy re-vendored with `scripts/sync-shared.sh`; "Format check" requirement in the open-questions spec names both cases, with a scenario

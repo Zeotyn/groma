@@ -202,3 +202,59 @@ valid() { # file
   [ "$status" -eq 1 ]
   assert_output_contains "adr-2: dismissed but no row in Resolved"
 }
+
+@test "a file with CRLF line ends lists and checks like LF" {
+  valid "$BATS_TEST_TMPDIR/q.md"
+  awk '{ printf "%s\r\n", $0 }' "$BATS_TEST_TMPDIR/q.md" > "$BATS_TEST_TMPDIR/r.md"
+  run sh "$S" "$BATS_TEST_TMPDIR/q.md"
+  want=$output
+  run sh "$S" "$BATS_TEST_TMPDIR/r.md"
+  [ "$status" -eq 0 ]
+  [ "$output" = "$want" ]
+  run sh "$S" --check "$BATS_TEST_TMPDIR/r.md"
+  [ "$status" -eq 0 ]
+  [ "$output" = "summary${TAB}ok" ]
+}
+
+tens() { # file resolved-row-id
+  {
+    printf '# Open questions\n\n| Group | Open | Answered | Dismissed |\n|---|---|---|---|\n| Decisions | 1 | 1 | 0 |\n\n## Decisions\n\n'
+    entry adr-1 "PostgreSQL for persistence" open adr:persistence
+    entry adr-10 "REST API" answered adr:api-style
+    printf '## Resolved\n\n| Id | Result | Date |\n|---|---|---|\n| %s | docs/adr/0010-rest.md | 2026-11-30 |\n' "$2"
+  } > "$1"
+}
+
+@test "ids match exactly: adr-1 and adr-10 are different entries" {
+  tens "$BATS_TEST_TMPDIR/q.md" adr-10
+  run sh "$S" "$BATS_TEST_TMPDIR/q.md"
+  [ "${lines[0]}" = "adr-1${TAB}open${TAB}adr:persistence${TAB}PostgreSQL for persistence" ]
+  [ "${lines[1]}" = "adr-10${TAB}answered${TAB}adr:api-style${TAB}REST API" ]
+  run sh "$S" --check "$BATS_TEST_TMPDIR/q.md"
+  [ "$status" -eq 0 ]
+  tens "$BATS_TEST_TMPDIR/r.md" adr-1
+  run sh "$S" --check "$BATS_TEST_TMPDIR/r.md"
+  [ "$status" -eq 1 ]
+  assert_output_contains "adr-10: answered but no row in Resolved"
+  assert_output_contains "Resolved row adr-1: entry is still open"
+}
+
+@test "--check fails on a Resolved row that matches no entry and names its line" {
+  valid "$BATS_TEST_TMPDIR/q.md"
+  printf '| adr-9 | grown, not decided | 2026-11-30 |\n' >> "$BATS_TEST_TMPDIR/q.md"
+  n=$(grep -n '^| adr-9 |' "$BATS_TEST_TMPDIR/q.md" | cut -d: -f1)
+  run sh "$S" --check "$BATS_TEST_TMPDIR/q.md"
+  [ "$status" -eq 1 ]
+  assert_output_contains "error${TAB}${n}${TAB}Resolved row adr-9 matches no entry"
+  [ "${lines[${#lines[@]}-1]}" = "summary${TAB}errors=1" ]
+}
+
+@test "--check fails on a Resolved row whose entry is still open and names its line" {
+  valid "$BATS_TEST_TMPDIR/q.md"
+  printf '| adr-4 | docs/adr/0004-rest.md | 2026-11-30 |\n' >> "$BATS_TEST_TMPDIR/q.md"
+  n=$(grep -n '^| adr-4 |' "$BATS_TEST_TMPDIR/q.md" | cut -d: -f1)
+  run sh "$S" --check "$BATS_TEST_TMPDIR/q.md"
+  [ "$status" -eq 1 ]
+  assert_output_contains "error${TAB}${n}${TAB}Resolved row adr-4: entry is still open"
+  [ "${lines[${#lines[@]}-1]}" = "summary${TAB}errors=1" ]
+}

@@ -34,8 +34,12 @@ A later groma run SHALL add an entry only when no entry with the same `Key` exis
 - **THEN** it is added as `adr-5` with status `open` and the Decisions row counts one more open entry
 
 ### Requirement: Format check
-groma SHALL ship a POSIX shell script that reads the file and prints one line per entry (`<id><TAB><status><TAB><key><TAB><title>`), and with `--check` exits non-zero naming the line when an id repeats, a key repeats, a status is unknown, a field is missing or the counts table disagrees with the entries.
+groma SHALL ship a POSIX shell script that reads the file and prints one line per entry (`<id><TAB><status><TAB><key><TAB><title>`), and with `--check` exits non-zero naming the line when an id repeats, a key repeats, a status is unknown, a field is missing, the counts table disagrees with the entries, an answered or dismissed entry has no "Resolved" row, or a "Resolved" row names an id that matches no entry exactly or whose entry is still `open`.
 
 #### Scenario: Duplicate key
 - **WHEN** two entries carry `Key: adr:persistence`
 - **THEN** the check exits non-zero and names both ids
+
+#### Scenario: Resolved row for an open entry
+- **WHEN** "Resolved" has a row for `adr-1` while `adr-1` is `open` and `adr-10` is `answered`
+- **THEN** the check exits non-zero, names the row's line, and reports that `adr-10` has no "Resolved" row

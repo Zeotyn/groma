@@ -1,5 +1,5 @@
 ---
-status: proposed
+status: accepted
 date: 2026-11-30
 decision-makers: Eugen Waldschmidt
 evidence: [skills/groma-adrs/SKILL.md, skills/groma/references/upgrades.md]

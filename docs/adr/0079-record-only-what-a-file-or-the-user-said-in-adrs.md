@@ -1,5 +1,5 @@
 ---
-status: proposed
+status: accepted
 date: 2026-11-30
 decision-makers: Eugen Waldschmidt
 evidence: [skills/groma-survey/SKILL.md, skills/groma-survey/templates/findings.md, skills/groma-lay-out/SKILL.md]

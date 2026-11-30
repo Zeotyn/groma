@@ -90,10 +90,10 @@ Format: [MADR 4.0](https://adr.github.io/madr/). File names: `NNNN-kebab-title.m
 | [0076](0076-offer-the-first-commit-before-the-summary.md) | Offer the first commit before the summary, only in a repository without commits | accepted | 2026-11-19 |
 | [0077](0077-write-gitignore-from-a-stack-table-only-when-absent.md) | Write `.gitignore` from a stack table, only when absent | accepted | 2026-11-19 |
 | [0078](0078-turn-git-off-with-git-enabled-false.md) | Turn git off consistently with `git.enabled: false` | accepted | 2026-11-19 |
-| [0079](0079-record-only-what-a-file-or-the-user-said-in-adrs.md) | Record in ADRs only what a file or the user said | proposed | 2026-11-30 |
-| [0080](0080-collect-guesses-in-one-open-questions-file.md) | Collect guesses in one file `docs/_groma/open-questions.md`, owned by groma | proposed | 2026-11-30 |
-| [0081](0081-key-open-questions-by-subject-and-keep-resolved-entries.md) | Key open questions by subject, never reuse ids, keep resolved entries | proposed | 2026-11-30 |
-| [0082](0082-ask-decisions-in-a-separate-skill-groma-adrs.md) | Ask decisions in a separate skill `groma-adrs` that holds the format | proposed | 2026-11-30 |
-| [0083](0083-rewrite-earlier-derived-adrs-only-after-an-answer.md) | Rewrite earlier derived ADRs only after an answer | proposed | 2026-11-30 |
+| [0079](0079-record-only-what-a-file-or-the-user-said-in-adrs.md) | Record in ADRs only what a file or the user said | accepted | 2026-11-30 |
+| [0080](0080-collect-guesses-in-one-open-questions-file.md) | Collect guesses in one file `docs/_groma/open-questions.md`, owned by groma | accepted | 2026-11-30 |
+| [0081](0081-key-open-questions-by-subject-and-keep-resolved-entries.md) | Key open questions by subject, never reuse ids, keep resolved entries | accepted | 2026-11-30 |
+| [0082](0082-ask-decisions-in-a-separate-skill-groma-adrs.md) | Ask decisions in a separate skill `groma-adrs` that holds the format | accepted | 2026-11-30 |
+| [0083](0083-rewrite-earlier-derived-adrs-only-after-an-answer.md) | Rewrite earlier derived ADRs only after an answer | accepted | 2026-11-30 |
 
 Decision notes D1-D11 also live in `openspec/changes/c001-groma-suite/design.md` (change design, not ADRs).

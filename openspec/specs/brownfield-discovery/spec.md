@@ -24,13 +24,6 @@ Discovery SHALL search the whole repository for existing ADRs using known locati
 - **WHEN** ADRs exist in `doc/architecture/decisions/`
 - **THEN** they are listed with their paths, and new ADRs continue their numbering
 
-### Requirement: Retroactive ADR proposals
-When a project has no ADRs, discovery SHALL derive decisions visible in the code (e.g. language, framework, database, API style) and SHALL write them as ADRs with status `proposed` and the evidence (file paths) used.
-
-#### Scenario: Project without ADRs
-- **WHEN** a Node project with Prisma and PostgreSQL has no ADRs
-- **THEN** proposed ADRs exist for at least runtime/framework and database choice, each citing the files that show the decision
-
 ### Requirement: Stale-doc detection
 Discovery SHALL flag a doc as stale when its `last_reviewed` exceeds `review_after_days`, or when code under its `sources` (or, without frontmatter, the code it describes) changed after the doc's last commit on a day after the doc's `last_reviewed`; a doc without `last_reviewed` SHALL be compared by commits only. Source paths inside the docs folder SHALL be ignored for the code check. ADRs (files under the docs folder's `adr/`) SHALL NOT be checked against code changes; an ADR with `status: proposed` whose `date` (else its last commit) is older than 30 days SHALL be flagged as stale with the reason that it awaits a decision. A doc whose `sources` name a path that does not exist, or a path inside a change folder (`openspec/changes/`), SHALL be reported as broken with each offending path.
 
@@ -94,4 +87,15 @@ When the agent supports subagents, the survey SHALL run in one and SHALL hand ba
 #### Scenario: Report not following the template
 - **WHEN** a findings report lacks the template's `generated_by` line or a template section, or a section has no content
 - **THEN** `report-check.sh` names each missing line and empty section and exits 1
+
+### Requirement: Decision candidates
+When the survey finds decisions visible in the code (runtime, framework, persistence, API style, build and deployment, test approach) that no existing ADR covers, it SHALL record each as a decision candidate with what was chosen and the evidence paths, and SHALL NOT write ADR files for them. groma SHALL carry the candidates into the group "Decisions" of `docs/_groma/open-questions.md`. A project without any ADR SHALL get a `medium` finding "no ADRs" that names the number of candidates and `/groma-adrs` as the action.
+
+#### Scenario: Project without ADRs
+- **WHEN** a Node project with Prisma and PostgreSQL has no ADRs
+- **THEN** no ADR file with "Derived by groma" exists, the open-questions file has open entries for at least the framework and the database, each citing the files that show the decision, and the findings report has a `medium` finding pointing to `/groma-adrs`
+
+#### Scenario: Decision already recorded
+- **WHEN** a project has an ADR "Use PostgreSQL" and uses Express without an ADR
+- **THEN** only Express becomes a decision candidate
 

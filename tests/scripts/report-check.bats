@@ -90,7 +90,7 @@ report() { # file handoff-lines...
 
 @test "a heading matches the template by its text before a parenthesis" {
   report "$BATS_TEST_TMPDIR/r.md" "- one finding"
-  sed 's/^## Proposed ADRs (status: proposed)$/## Proposed ADRs/' "$BATS_TEST_TMPDIR/r.md" > "$BATS_TEST_TMPDIR/s.md"
+  sed 's/^## Decision candidates (asked later with \/groma-adrs)$/## Decision candidates/' "$BATS_TEST_TMPDIR/r.md" > "$BATS_TEST_TMPDIR/s.md"
   run sh "$S" "$BATS_TEST_TMPDIR/s.md"
   [ "$status" -eq 0 ]
 }

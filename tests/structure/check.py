@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Structure checks for the groma repository (test level 1).
 
-Usage: uv run --with pyyaml python tests/structure/check.py [skills|links|published|catalog|agents|methodologies|manifests|bundles|hooks|versions|code-style|shared|handoffs|user-language|git-off|all]
+Usage: uv run --with pyyaml python tests/structure/check.py [skills|links|published|catalog|agents|methodologies|manifests|bundles|hooks|versions|code-style|shared|handoffs|user-language|git-off|adrs|all]
 Exit code 0 when all selected checks pass, 1 otherwise.
 """
 from __future__ import annotations
@@ -369,7 +369,7 @@ def check_manifests(root: Path = ROOT) -> None:
 # so their skills are prefixed `groma:` and the bundles are alternatives.
 BUNDLES: dict[str, list[str] | None] = {
     "groma": None,
-    "groma-docs": ["groma-detect", "groma-survey", "groma-lay-out"],
+    "groma-docs": ["groma-detect", "groma-survey", "groma-lay-out", "groma-adrs"],
     "groma-loop": ["groma-loop"],
 }
 
@@ -749,6 +749,37 @@ def check_git_off(root: Path = ROOT) -> None:
         err(f"{GIT_OFF_TEMPLATE}: without the Git workflow section not within {AGENTS_TEMPLATE_MAX_LINES} lines and {AGENTS_TEMPLATE_MAX_CHARS} chars")
 
 
+ADRS_FILES = ["SKILL.md", "references/open-questions.md", "scripts/open-questions.sh"]
+DERIVED_MARKER = "Derived by groma"
+FINDINGS_TEMPLATE = "skills/groma-survey/templates/findings.md"
+
+
+def check_adrs(root: Path = ROOT) -> None:
+    """groma-adrs ships its files; no skill derives ADRs from code any more (c19 D1)."""
+    for f in ADRS_FILES:
+        if not (root / "skills/groma-adrs" / f).is_file():
+            err(f"skills/groma-adrs/{f}: missing")
+    for f in sorted((root / "skills").rglob("*")):
+        rel = f.relative_to(root).as_posix()
+        if not f.is_file() or rel.startswith("skills/groma-adrs/"):
+            continue
+        try:
+            text = f.read_text(encoding="utf-8")
+        except UnicodeDecodeError:
+            continue
+        if DERIVED_MARKER in text:
+            err(f"{rel}: '{DERIVED_MARKER}' outside groma-adrs; groma no longer writes ADRs derived from code")
+    template = root / FINDINGS_TEMPLATE
+    if not template.is_file():
+        err(f"{FINDINGS_TEMPLATE}: missing")
+        return
+    headings = [l.split(" (")[0] for l in template.read_text(encoding="utf-8").splitlines() if l.startswith("## ")]
+    if "## Decision candidates" not in headings:
+        err(f"{FINDINGS_TEMPLATE}: '## Decision candidates' missing")
+    if any(h.startswith("## Proposed ADRs") for h in headings):
+        err(f"{FINDINGS_TEMPLATE}: '## Proposed ADRs' still present; the survey records decision candidates")
+
+
 CHECKS = {
     "skills": check_skills,
     "links": check_links,
@@ -765,6 +796,7 @@ CHECKS = {
     "handoffs": check_handoffs,
     "user-language": check_user_language,
     "git-off": check_git_off,
+    "adrs": check_adrs,
 }
 
 

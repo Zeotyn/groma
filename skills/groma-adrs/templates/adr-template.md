@@ -5,7 +5,7 @@ date: {{today}}
 decision-makers: {{decision_makers}}
 consulted: {{consulted}}
 informed: {{informed}}
-# groma extension: files that show this decision in the code (required for retroactive ADRs)
+# groma extension: files that show this decision in the code
 evidence: [{{evidence}}]
 # groma extension: the change decision this ADR records, <change>#D<n>; delete this line when there is none
 origin: {{origin}}
@@ -53,4 +53,4 @@ Chosen option: "{{option_1}}", because {{justification}}.
 
 ## More Information
 
-{{more: links, related ADRs; for retroactive ADRs: "Derived by groma from existing code on {{today}}; confirm or reject."}}
+{{more: links, related ADRs}}

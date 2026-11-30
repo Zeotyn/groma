@@ -14,7 +14,7 @@ Read-only survey of `{{project_name}}`. No pre-existing file was changed. Severi
 
 ## Hand-off
 
-{{handoff: 1 to 10 lines, the same lines the survey returns to its caller: counts per severity, the top three findings, what groma-lay-out should know (data model source, existing docs to keep, proposed ADRs)}}
+{{handoff: 1 to 10 lines, the same lines the survey returns to its caller: counts per severity, the top three findings, what groma-lay-out should know (data model source, existing docs to keep, decision candidates)}}
 
 ## Summary
 
@@ -22,7 +22,7 @@ Read-only survey of `{{project_name}}`. No pre-existing file was changed. Severi
 |---|---|
 | Project type | {{project_type}} ({{signals}}) |
 | Code map | {{code_map: graphify / repomix / degraded (file tree only)}} |
-| ADRs | {{adr_count}} found (highest number {{adr_highest}}), {{adr_proposed}} proposed |
+| ADRs | {{adr_count}} found (highest number {{adr_highest}}), {{decision_candidates}} decision candidates |
 | Docs | {{docs_found}} found, {{docs_stale}} stale, {{docs_broken}} broken, {{docs_missing}} missing |
 | Data model | {{data_model_level: highest source level used}}, {{drift_count}} drift findings |
 | Code style | {{style_tools}} tools found, {{style_drift}} editorconfig drift, {{style_unchecked}} unchecked |
@@ -46,9 +46,11 @@ Files opened per category after the code map, against the cap of groma-survey's 
 | ADR | Title | Status | Path |
 |---|---|---|---|
 
-## Proposed ADRs (status: proposed)
+## Decision candidates (asked later with /groma-adrs)
 
-| ADR | Decision | Evidence |
+Decisions the code shows that no ADR covers. The code shows what was chosen, not why, so groma writes no ADR for them.
+
+| Key | Decision | Evidence |
 |---|---|---|
 
 ## Docs found

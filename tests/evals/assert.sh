@@ -106,6 +106,8 @@ for d in README vision concept architecture data-model glossary risks; do
 done
 check "ADR index present" test -f "$P/docs/adr/README.md"
 check "AGENTS.md present" test -f "$P/AGENTS.md"
+derived=$(grep -rl 'Derived by groma' "$P/docs/adr" 2>/dev/null | tr '\n' ' ')
+if [ -z "$derived" ]; then ok "no ADR derived by groma from code"; else no "no ADR derived by groma from code (found: $derived)"; fi
 check "AGENTS.md within 80 lines" sh -c "[ \$(wc -l < '$P/AGENTS.md') -le 80 ]"
 # code-style slot: docs/code-style.md, or an existing style guide linked from the docs index
 check "code-style slot filled" sh -c "test -f '$P/docs/code-style.md' || grep -Eqi 'code.style|CONTRIBUTING|STYLEGUIDE' '$P/docs/README.md'"
@@ -170,8 +172,12 @@ case "$FX" in
   node-prisma)
     check "project_type brownfield" has "$P/.groma/config.yaml" '^project_type: *brownfield'
     check "findings report" test -n "$findings"
-    n=$(grep -l '^status: *proposed' "$P"/docs/adr/0*.md 2>/dev/null | wc -l | tr -d ' ')
-    if [ "$n" -ge 2 ]; then ok "at least 2 proposed ADRs ($n)"; else no "at least 2 proposed ADRs (found $n)"; fi
+    # decisions seen in the code become open questions, never ADRs (c19)
+    oq="$P/docs/_groma/open-questions.md"
+    n=$(sh "$ROOT/skills/groma-adrs/scripts/open-questions.sh" --counts "$oq" 2>/dev/null | awk -F'\t' '$1 == "Decisions" { print $2 }')
+    if [ "${n:-0}" -ge 2 ]; then ok "at least 2 open decisions in open-questions.md ($n)"; else no "at least 2 open decisions in open-questions.md (found ${n:-0})"; fi
+    check "open-questions.md exists" test -f "$oq"
+    check "open-questions.md passes the format check" sh "$ROOT/skills/groma-adrs/scripts/open-questions.sh" --check "$oq"
     check "data model has User and Order" sh -c "grep -q User '$P/docs/data-model.md' && grep -q Order '$P/docs/data-model.md'"
     check "data model tagged EXTRACTED" has "$P/docs/data-model.md" 'EXTRACTED'
     check "code-style doc created" test -f "$P/docs/code-style.md"

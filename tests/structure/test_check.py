@@ -747,3 +747,55 @@ def test_git_off_template_needs_the_section_and_a_second_mention_fails(tmp_path)
     git_off_fixture(tmp_path, AGENTS_RULE, LOOP_RULE, GIT_OFF_TEMPLATE + "\nSee Git workflow.\n")
     check.check_git_off(tmp_path)
     assert any("still present" in e for e in check.errors)
+
+
+# --- groma-adrs (c19): the decision interview skill, no ADRs derived from code ---
+
+def adrs_fixture(root, template_section="## Decision candidates"):
+    write(root / "skills/groma-adrs/SKILL.md", "---\nname: groma-adrs\ndescription: d\n---\nDerived by groma from existing code\n")
+    write(root / "skills/groma-adrs/references/open-questions.md", "# format\n")
+    write(root / "skills/groma-adrs/scripts/open-questions.sh", "#!/bin/sh\n")
+    write(root / "skills/groma-survey/templates/findings.md", f"# r\n\n{template_section}\n\n| Key | Decision | Evidence |\n")
+
+
+def test_adrs_valid_pass(tmp_path):
+    adrs_fixture(tmp_path)
+    check.check_adrs(tmp_path)
+    assert check.errors == []
+
+
+def test_adrs_shipped_files_pass():
+    check.check_adrs()
+    assert check.errors == []
+
+
+def test_adrs_skill_files_required(tmp_path):
+    adrs_fixture(tmp_path)
+    (tmp_path / "skills/groma-adrs/scripts/open-questions.sh").unlink()
+    check.check_adrs(tmp_path)
+    assert any("skills/groma-adrs/scripts/open-questions.sh: missing" in e for e in check.errors)
+
+
+def test_adrs_derived_marker_only_in_groma_adrs(tmp_path):
+    adrs_fixture(tmp_path)
+    write(tmp_path / "skills/groma-survey/SKILL.md", 'Write each with "Derived by groma from existing code".\n')
+    check.check_adrs(tmp_path)
+    assert any("skills/groma-survey/SKILL.md" in e and "Derived by groma" in e for e in check.errors)
+
+
+def test_adrs_findings_template_needs_decision_candidates(tmp_path):
+    adrs_fixture(tmp_path, "## Proposed ADRs (status: proposed)")
+    check.check_adrs(tmp_path)
+    assert any("'## Decision candidates' missing" in e for e in check.errors)
+    assert any("'## Proposed ADRs' still present" in e for e in check.errors)
+
+
+def test_groma_docs_bundle_has_groma_adrs():
+    assert "groma-adrs" in check.BUNDLES["groma-docs"]
+
+
+def test_adrs_vendored_to_lay_out():
+    pairs = check.shared_pairs()
+    for f in ("references/open-questions.md", "scripts/open-questions.sh"):
+        assert (f"skills/groma-adrs/{f}", f"skills/groma-lay-out/{f}") in pairs
+    assert ("skills/groma-lay-out/templates/adr-template.md", "skills/groma-adrs/templates/adr-template.md") in pairs

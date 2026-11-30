@@ -58,16 +58,17 @@ Announce each step as `Step N of 8: <name>, <what it does>`. After each step set
 
    Created:   <files, grouped by folder>
    Untouched: <existing files that got a snippet in docs/_groma/findings-*.md>
-   Findings:  <n high> high · <n medium> medium · <n low> low   → docs/_groma/findings-<date>.md
+   Findings:  <n high> high · <n medium> medium · <n low> low · <n> stale docs   → docs/_groma/findings-<date>.md
+   ADRs:      <n> ADRs found, <n> decisions to confirm   <→ docs/_groma/open-questions.md, only when it exists>
    Skills:    <n groma skill files copied for <agents>, or "not copied (declined)">
    Plugin:    <only after a `plugin` line: the reason and the disable command, see "Skill copies">
    Pending:   <commands in .groma/install.sh, or "none">
    Git:       <"first commit <hash>", "no commit (<reason>)", or "off (git.enabled: false)"; omit in a repository with history>
 
-   Next: <one concrete action, e.g. "Review docs/adr/0003-use-postgresql.md (proposed)",
+   Next: <one concrete action, e.g. "Run /groma-adrs to record why these decisions were made",
           or when nothing is open: "Start your first change with groma-loop">
    ```
-   Translate the labels (`Created`, `Next`, ...); paths and commands stay literal. Done when the summary names exactly one next action.
+   "ADRs found" is the number of ADRs the survey harvested (its findings summary; groma's seed ADRs not counted), 0 without a survey. "decisions to confirm" is the Open column of the "Decisions" row in `docs/_groma/open-questions.md` (0 when the file is absent). At 0, add no explanation. When it is above 0, add two or three sentences after the block: groma found <n> decisions in the code; an ADR records why a decision was made, which only the people on the project know; so groma asks instead of guessing. The Next action is then `/groma-adrs`, unless a pending install (the commands in `.groma/install.sh`, or `npx groma-cli update` for pending CLI steps) or a missing git identity (the `no-identity` commands) comes first. Translate the labels (`Created`, `Next`, ...); paths and commands stay literal. Done when the summary names exactly one next action.
 
 ## Skill copies
 

@@ -95,5 +95,12 @@ Format: [MADR 4.0](https://adr.github.io/madr/). File names: `NNNN-kebab-title.m
 | [0081](0081-key-open-questions-by-subject-and-keep-resolved-entries.md) | Key open questions by subject, never reuse ids, keep resolved entries | accepted | 2026-11-30 |
 | [0082](0082-ask-decisions-in-a-separate-skill-groma-adrs.md) | Ask decisions in a separate skill `groma-adrs` that holds the format | accepted | 2026-11-30 |
 | [0083](0083-rewrite-earlier-derived-adrs-only-after-an-answer.md) | Rewrite earlier derived ADRs only after an answer | accepted | 2026-11-30 |
+| [0084](0084-write-a-statement-in-the-prose-docs-only-as-stated-read-from-code-or-open.md) | Write a statement in the prose docs only as stated, read from code or open | proposed | 2026-11-30 |
+| [0085](0085-ask-a-fixed-capped-set-of-doc-questions.md) | Ask a fixed, capped set of doc questions | proposed | 2026-11-30 |
+| [0086](0086-keep-doc-questions-in-the-existing-file-one-group-per-target-doc.md) | Keep doc questions in the existing file, one group per target doc | proposed | 2026-11-30 |
+| [0087](0087-ask-doc-questions-in-a-separate-skill-groma-docs.md) | Ask doc questions in a separate skill `groma-docs` | proposed | 2026-11-30 |
+| [0088](0088-edit-only-the-pointer-line-that-groma-docs-answers.md) | Edit only the pointer line that `groma-docs` answers | proposed | 2026-11-30 |
+| [0089](0089-carry-a-code-map-draft-from-the-survey-to-the-architecture-doc.md) | Carry a code map draft from the survey to the architecture doc | proposed | 2026-11-30 |
+| [0090](0090-check-provenance-with-the-script-doc-provenance-sh.md) | Check provenance with the script `doc-provenance.sh` | proposed | 2026-11-30 |
 
 Decision notes D1-D11 also live in `openspec/changes/c001-groma-suite/design.md` (change design, not ADRs).

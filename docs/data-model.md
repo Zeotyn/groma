@@ -1,10 +1,10 @@
 ---
 title: Data model
 status: draft
-last_reviewed: 2026-11-19
+last_reviewed: 2026-11-30
 review_after_days: 90
 owner: Eugen Waldschmidt
-sources: [skills/groma/templates/config.yaml, skills/groma-lay-out/templates/adr-template.md, skills/groma-skills/catalog.yaml, skills/groma-lay-out/references/doc-slots.md, skills/groma-methodology/references/conventions.md, skills/groma-methodology/references/naming-rule.md, skills/groma-adrs/references/open-questions.md]
+sources: [skills/groma/templates/config.yaml, skills/groma-lay-out/templates/adr-template.md, skills/groma-skills/catalog.yaml, skills/groma-lay-out/references/doc-slots.md, skills/groma-methodology/references/conventions.md, skills/groma-methodology/references/naming-rule.md, skills/groma-adrs/references/open-questions.md, skills/groma-survey/templates/findings.md]
 ---
 
 # Data model
@@ -15,7 +15,7 @@ groma has no database. Its persistent data are files it writes into target proje
 
 ## Conceptual model
 
-A **project config** records the choices of one groma run: the methodology, the agents and one skill pick per **catalog category**. Each pick refers to a **catalog skill**. Generated **docs** carry freshness frontmatter. **Changes** are named with a change id and may belong to a **milestone**, a section of the roadmap. An **ADR** may record a decision of one change through its `origin`. An **open question** in `docs/_groma/open-questions.md` holds what groma could only guess; a decision question becomes an ADR when the user answers it.
+A **project config** records the choices of one groma run: the methodology, the agents and one skill pick per **catalog category**. Each pick refers to a **catalog skill**. Generated **docs** carry freshness frontmatter. **Changes** are named with a change id and may belong to a **milestone**, a section of the roadmap. An **ADR** may record a decision of one change through its `origin`. An **open question** in `docs/_groma/open-questions.md` holds what groma could only guess; a decision question becomes an ADR when the user answers it, a doc question becomes text in a doc.
 
 ## Logical model
 
@@ -38,7 +38,8 @@ erDiagram
 | Doc | `title`, `status`, `last_reviewed`, `review_after_days`, `owner`, `sources` | fills one doc slot | `skills/groma-lay-out/templates/docs/` | EXTRACTED |
 | ADR | number `NNNN`, `status`, `date`, `evidence`, optional `origin` `<change>#D<n>` | records at most one change decision | `skills/groma-lay-out/templates/adr-template.md` | EXTRACTED |
 | Change | name `<type><N>-<slug>`, or `m<N>-[spike-\|fix-\|refactor-]<slug>` inside a milestone; old names `<type><NNN>-<slug>` with an optional `Milestone: mNNN` line stay valid through `.groma/conventions-baseline.txt` | belongs to at most one milestone, by its `m<N>-` prefix | `skills/groma-methodology/references/naming-rule.md`, `skills/groma-methodology/references/conventions.md` | EXTRACTED |
-| Open question | heading `<id> · <title>` with id `<prefix>-<n>` (`adr-` for the group Decisions, never reused), status `open`/`answered`/`dismissed`, `Key` (`adr:<area>`: runtime, framework, persistence, api-style, build-deploy, test, or a kebab-case name), `Evidence`, `Ask`, `Becomes`; the file has frontmatter `generated_by: groma`, `updated`, a counts table (group × Open/Answered/Dismissed), one section per group and a "Resolved" table (`id`, result, date) | an answered decision becomes one ADR | `skills/groma-adrs/references/open-questions.md`, `skills/groma-adrs/scripts/open-questions.sh` | EXTRACTED |
+| Open question | heading `<id> · <title>` with id `<prefix>-<n>` (`adr-` for the group Decisions, `vision-`, `concept-`, `glossary-`, `architecture-` for the doc groups; never reused), status `open`/`answered`/`dismissed`, `Key` (`vision:problem`, `vision:users`, `vision:goals`, `vision:non-goals`, `concept:strategy`, `glossary:<term>` or `glossary:<a>-vs-<b>`, `architecture:<topic>` for doc questions; `adr:<area>`: runtime, framework, persistence, api-style, build-deploy, test, or a kebab-case name), `Evidence` (`none` for a doc question no file points at), `Ask`, `Becomes`; the file has frontmatter `generated_by: groma`, `updated`, a counts table (group × Open/Answered/Dismissed), one section per group (Decisions, Vision, Concept, Glossary, Architecture, each only with an entry) and a "Resolved" table (`id`, result, date) | an answered decision becomes one ADR, an answered doc question the text of its target section | `skills/groma-adrs/references/open-questions.md`, `skills/groma-adrs/scripts/open-questions.sh` | EXTRACTED |
+| Findings report | `docs/_groma/findings-<date>.md`; its "Code map draft" section is a table `Kind` (module, entry point, external system, edge `<from> -> <to>`), `Name`, `Tag` (`EXTRACTED` or `INFERRED`), `Evidence` (path); external systems only when configuration or a dependency names them | read by groma-lay-out to build `docs/architecture.md` | `skills/groma-survey/templates/findings.md` | EXTRACTED |
 | Milestone | section `## M<N>: <title>` in `docs/roadmap.md`: `**Goal:**`, `**Release gate:**` checklist, marker block for its changes | has any number of changes | `skills/groma-methodology/templates/roadmap-section.md`, `skills/groma-methodology/scripts/roadmap.sh` | EXTRACTED |
 
 ## Invariants

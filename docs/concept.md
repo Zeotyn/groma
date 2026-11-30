@@ -1,7 +1,7 @@
 ---
 title: Concept
 status: draft
-last_reviewed: 2026-11-19
+last_reviewed: 2026-11-30
 review_after_days: 120
 owner: Eugen Waldschmidt
 sources: [skills/]
@@ -19,8 +19,9 @@ groma ships knowledge and procedure, not parsers. Each step is a Markdown skill 
 |---|---|
 | Detect (`groma-detect`) | Greenfield or brownfield verdict with evidence; integration strategy and commit style recommended from the git history |
 | Survey (`groma-survey`) | Read-only code map, ADR and docs harvest, stale-doc check, style tools, conventions and editorconfig drift, decision candidates, findings report; map first with read caps, in a subagent where the agent has one |
-| Lay out (`groma-lay-out`) | A complete `docs/` tree (including `code-style.md`) with freshness frontmatter and MADR 4.0 ADRs; style tool configs and ADRs after the interview; decision candidates as open questions in `docs/_groma/open-questions.md` |
+| Lay out (`groma-lay-out`) | A complete `docs/` tree (including `code-style.md`) with freshness frontmatter and MADR 4.0 ADRs; style tool configs and ADRs after the interview; decision candidates and doc questions as open questions in `docs/_groma/open-questions.md`; vision, concept, glossary, architecture and risks hold only stated or code-read content, each with its source |
 | Decisions (`groma-adrs`) | `/groma-adrs` asks why the decisions seen in the code were made, at most five per run, and writes accepted ADRs from the answers only; "grown, not decided" is dismissed without an ADR |
+| Docs (`groma-docs`) | `/groma-docs` asks what the code cannot show (goals, strategy, term meanings, boundaries), at most five per run, and writes each answer into its doc section in your words with `Source: interview, <date>`; "not applicable" is dismissed |
 | Methodology (`groma-methodology`) | OpenSpec, Spec Kit, BMAD or GSD set up non-interactively, plus the `<type><N>-<slug>` change convention and milestones as sections of `docs/roadmap.md` |
 | Skills (`groma-skills`) | Curated third-party skills per category, installed project-scoped |
 | Agents (`groma-agents`) | One canonical `AGENTS.md` and pointer files for each agent |
@@ -31,7 +32,7 @@ groma ships knowledge and procedure, not parsers. Each step is a Markdown skill 
 ## Crosscutting concepts
 
 - **Additive writes.** groma creates files only at free paths plus `.groma/` and `docs/_groma/`. Proposed edits to existing files become snippets in the findings report.
-- **Ask, don't guess.** Onboarding writes only what a file or the user said. A statement groma could only guess, such as why the code uses PostgreSQL, becomes an open question in `docs/_groma/open-questions.md`, not content in a doc or ADR; `/groma-adrs` asks the decisions later, and answered and dismissed entries are never asked again.
+- **Ask, don't guess.** Onboarding writes only what a file or the user said. A statement groma could only guess, such as why the code uses PostgreSQL, becomes an open question in `docs/_groma/open-questions.md`, not content in a doc or ADR; `/groma-adrs` asks the decisions later; the same holds for the prose docs, where every statement is stated (with a `Source:` line), read from code (tagged `EXTRACTED` or `INFERRED` with a path) or reads `Not yet documented.`, and `/groma-docs` asks the gaps. Answered and dismissed entries are never asked again.
 - **Pending instead of failing.** Installs that cannot run go into `.groma/install.sh` and the step is marked `pending`.
 - **Freshness.** Every generated doc has `last_reviewed`, `review_after_days` and `sources`; `freshness.sh` compares them with git history. A source commit makes a doc stale only when it is newer than the doc and falls on a day after `last_reviewed`, so a review covers the commits of its own day.
 - **Living docs.** Every change updates the docs whose `sources` it touches and records design decisions with alternatives as ADRs (`origin: <change>#D<n>`). `docs-impact.sh` reports what is missing; `docs.gate` (`off`, `remind`, `review`, `strict`) sets how hard groma-loop enforces it. A doc may be exempted with a task line `Docs: <path> unchanged, because <reason>`.

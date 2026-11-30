@@ -31,7 +31,7 @@ Re-run `/groma` at any time. It only adds what is missing and reports what went 
 | | groma does | with |
 |---|---|---|
 | **Survey** | reads what exists (code, docs, ADRs, style tools and drift), changes nothing | `groma-detect`, `groma-survey` |
-| **Align** | lays out docs, ADRs, code style, methodology, skills and one `AGENTS.md`; asks you why decisions seen in the code were made | `groma-lay-out`, `groma-adrs`, `groma-methodology`, `groma-skills`, `groma-agents` |
+| **Align** | lays out docs, ADRs, code style, methodology, skills and one `AGENTS.md`; asks you why decisions seen in the code were made and what the code cannot show about the docs | `groma-lay-out`, `groma-adrs`, `groma-docs`, `groma-methodology`, `groma-skills`, `groma-agents` |
 | **Build** | runs every change through a review loop with a second model; tests and style checks gate every review | `groma-loop` |
 
 ## When to use groma
@@ -79,7 +79,7 @@ The Claude Code marketplace also offers parts of groma, for when you want only s
 | Bundle | Skills | Install |
 |---|---|---|
 | `groma` | all nine | `claude plugin install groma@groma` |
-| `groma-docs` | groma-detect, groma-survey, groma-lay-out, groma-adrs | `claude plugin install groma-docs@groma` |
+| `groma-docs` | groma-detect, groma-survey, groma-lay-out, groma-adrs, groma-docs | `claude plugin install groma-docs@groma` |
 | `groma-loop` | groma-loop | `claude plugin install groma-loop@groma` |
 
 Run `claude plugin marketplace add Zeotyn/groma` first. All bundles name their skills `groma:<skill>`, so pick one bundle: installing two adds nothing the larger one lacks. Without the full plugin, a step that hands over to a missing skill (for example groma-loop writing ADR candidates through groma-lay-out) names the skill to add and skips that step. Bundles are tested with Claude Code only (`tests/scripts/bundles.bats`, run in CI, and the manual protocol [tests/manual/claude-bundles.md](tests/manual/claude-bundles.md)); on the Copilot CLI they are untested, so install `groma@groma` there.
@@ -108,6 +108,7 @@ Main `init` flags: `--agents`, `--methodology`, `--workflow`, `--skills`, `--rev
 | `groma-survey` | Read-only survey of an existing project, writes a findings report |
 | `groma-lay-out` | Creates or completes `docs/` |
 | `groma-adrs` | `/groma-adrs`: asks why the decisions seen in the code were made and records only your answers as ADRs |
+| `groma-docs` | `/groma-docs`: asks what the code cannot show (goals, strategy, term meanings, boundaries) and writes only your answers into the docs |
 | `groma-methodology` | Initializes OpenSpec, Spec Kit, BMAD or GSD non-interactively |
 | `groma-skills` | Lets you pick third-party skills per category and installs them |
 | `groma-agents` | Writes `AGENTS.md` and pointer files for each agent |

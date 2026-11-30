@@ -33,7 +33,11 @@
 
 ## 7. Docs
 
-- [ ] 7.1 `docs/concept.md` (onboarding writes stated or code-read content; gaps become doc questions answered with `/groma-docs`), `docs/architecture.md` (groma-docs skill, `doc-provenance.sh`, code map draft hand-off), `docs/data-model.md` (new groups and keys; "Code map draft" section), `docs/glossary.md` ("provenance", "stated", "doc question")
-- [ ] 7.2 ADRs for D1 to D7 (proposed, `origin: c20-doc-provenance#D<n>`), `docs/adr/README.md`
-- [ ] 7.3 `README.md`: `/groma-docs` in the skills list and the bundle row; `skills/groma/references/upgrades.md` row for the next version (existing docs untouched; new runs write provenance and doc questions); CHANGELOG `[Unreleased]`
-- [ ] 7.4 `sh skills/groma-lay-out/scripts/docs-impact.sh --root . --gate openspec/changes/c20-doc-provenance` prints `impact=0 adr=0`, or a `Docs: <path> unchanged, because <reason>` line per doc it names
+- [x] 7.1 `docs/concept.md` (onboarding writes stated or code-read content; gaps become doc questions answered with `/groma-docs`), `docs/architecture.md` (groma-docs skill, `doc-provenance.sh`, code map draft hand-off), `docs/data-model.md` (new groups and keys; "Code map draft" section), `docs/glossary.md` ("provenance", "stated", "doc question")
+- [x] 7.2 ADRs for D1 to D7 (proposed, `origin: c20-doc-provenance#D<n>`), `docs/adr/README.md`
+- [x] 7.3 `README.md`: `/groma-docs` in the skills list and the bundle row; `skills/groma/references/upgrades.md` row for the next version (existing docs untouched; new runs write provenance and doc questions); CHANGELOG `[Unreleased]`
+- [x] 7.4 `sh skills/groma-lay-out/scripts/docs-impact.sh --root . --gate openspec/changes/c20-doc-provenance` prints `impact=0 adr=0`, or a `Docs: <path> unchanged, because <reason>` line per doc it names
+
+- [x] Docs: docs/code-style.md unchanged, because the new scripts and tests follow the existing shell and bats conventions
+- [x] Docs: docs/risks.md unchanged, because the bundle entry adds no new risk; the design risks stay in design.md
+- [x] Docs: docs/vision.md unchanged, because the README change lists a skill and does not alter the vision

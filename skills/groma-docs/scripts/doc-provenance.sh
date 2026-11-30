@@ -5,8 +5,9 @@
 #
 # The checked sections per doc (vision, concept, glossary, architecture, risks,
 # by file name) are the "Sections" table of references/provenance.md, next to
-# this script's folder. A path is a token with a `/`, a file extension or a
-# `:<line>` (`src/`, `package.json`, `Dockerfile:1`). A checked section needs a
+# this script's folder. A path is a token with a `/`, a file extension of two
+# or more characters, or a `:<line>`, optionally with `#<n>` (`src/`,
+# `package.json`, `Dockerfile:1`, `findings-2026-11-30.md#3`). A checked section needs a
 # `Source:` line starting with a path or `interview, <date>`, an EXTRACTED or
 # INFERRED tag directly followed by a path, `Not yet documented.` or
 # `Not applicable: <reason>`; the last two stand alone, next to no other text.
@@ -32,13 +33,15 @@ LC_ALL=C awk -v table="$TABLE" -v q="$Q" '
 function trim(t) { sub(/^[ \t]+/, "", t); sub(/[ \t\r]+$/, "", t); return t }
 function bad(where, msg) { printf "error\t%s\t%s\n", where, msg; errs++ }
 function is_path(p) {
-  sub(/^[(`"]+/, "", p); sub(/[.,;:)`"]+$/, "", p)
-  if (p ~ /^[A-Za-z0-9_.\/-]+:[0-9]+(-[0-9]+)?$/) return 1
-  return p ~ /^[A-Za-z0-9_.\/-]+$/ && (p ~ /\// || p ~ /[A-Za-z0-9_-]\.[A-Za-z0-9]+$/)
+  sub(/^[(`"]+/, "", p); sub(/[.,;:`"]+$/, "", p); sub(/#[0-9]+$/, "", p)
+  if (p ~ /\)$/ && p !~ /\(/) sub(/\)$/, "", p)
+  if (p !~ /^[][A-Za-z0-9_.\/@~+=()-]+(:[0-9]+(-[0-9]+)?(:[0-9]+)?)?$/) return 0
+  if (p ~ /:[0-9]/) return 1
+  return p ~ /\// || p ~ /\.[A-Za-z][A-Za-z0-9]+$/
 }
 function dated(t) { return t ~ /interview, [0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]/ }
 function tagged(t,   m) { # a tag directly followed by a path
-  while (match(t, /(EXTRACTED|INFERRED)[ ,:(]+[^ ,;)]+/)) {
+  while (match(t, /(EXTRACTED|INFERRED)[ ,:(]+[^ ,;]+/)) {
     m = substr(t, RSTART, RLENGTH); sub(/^(EXTRACTED|INFERRED)[ ,:(]+/, "", m)
     if (is_path(m)) return 1
     t = substr(t, RSTART + RLENGTH)
@@ -61,9 +64,9 @@ function close_sec() {
   if (checked) {
     seen[sec] = 1
     if (!marker && (prose || !rows))
-      bad(file ":" sline, sec ": no provenance (Source: line, tag with a path, Not yet documented. or Not applicable: <reason>)")
+      bad(file ":" sline, sec ": no provenance (needs a Source: <path>:<line> or Source: interview, <date> line, EXTRACTED/INFERRED <path>, or Not yet documented. or Not applicable: <reason> alone on a line without list marker; an empty table needs the row | Not yet documented. | |)")
     else if (open_m && prose > open_m)
-      bad(file ":" sline, sec ": Not yet documented. next to other text")
+      bad(file ":" sline, sec ": Not yet documented. next to other text (remove the other lines, a Source: line too, or the Not yet documented. line)")
   }
   checked = 0; intable = 0
 }
@@ -128,7 +131,7 @@ line ~ /^\|/ {
   if (line ~ /^\|[ \t:|-]+$/) next
   if (!ev) { prose++; if (is_open_marker(line)) open_m++; if (is_marker(line)) marker = 1; next }
   rows++
-  if (!evidence(trim(c[ev])) && trim(c[2]) != "Not yet documented.") bad(file ":" FNR, sec ": row without evidence")
+  if (!evidence(trim(c[ev])) && trim(c[2]) != "Not yet documented.") bad(file ":" FNR, sec ": row without evidence (Evidence cell needs EXTRACTED/INFERRED <path>, a path with a /, an extension or :<line>, or interview, <date>; or Not yet documented. in the first cell)")
   next
 }
 { intable = 0; prose++; if (is_open_marker(line)) open_m++; if (is_marker(line)) marker = 1 }

@@ -20,7 +20,7 @@ graphify tags its edges `EXTRACTED` or `INFERRED`, but the survey report has no 
 
 ## Decision Outcome
 
-Chosen option: "A "Code map draft" section in the findings report". The findings template gains a "Code map draft" section: modules, entry points and external systems with paths; dependency edges with `EXTRACTED`/`INFERRED` and paths (graphify's tag; `INFERRED` for edges read from imports in degraded mode). External systems appear only when configuration or a dependency names them. lay-out builds the architecture doc from this section; the diagram draws `INFERRED` edges dashed (`-.->`) and an edge table lists every edge. `report-check.sh` requires the section.
+Chosen option: "A "Code map draft" section in the findings report". The findings template gains a "Code map draft" section: modules, entry points and external systems with paths; dependency edges with `EXTRACTED`/`INFERRED` and paths (graphify's tag, `AMBIGUOUS` becoming `INFERRED`; `INFERRED` for edges read from imports in degraded mode). External systems appear only when configuration or a dependency names them. lay-out builds the architecture doc from this section; the diagram draws `INFERRED` edges dashed (`-.->`) and an edge table lists every edge. `report-check.sh` requires the section.
 
 lay-out reading `.groma/graphify-out/` itself lost because it breaks with repomix and degraded maps and duplicates the survey's reading. A module list without edges lost because the architecture doc would lose its building-block view.
 

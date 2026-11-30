@@ -15,7 +15,7 @@ Before the first question of a run, the skill SHALL explain in at most three sen
 - **THEN** the skill prints "5 written, 0 dismissed, 3 open" and asks whether to go on
 
 ### Requirement: Answers become doc text only from the user's words
-An answer SHALL replace the entry's `Open question: <id> ...` line in the target section (and, for a glossary entry, the `Not yet documented.` cell of that term's row) with the user's words, rephrased without additions and translated into the doc's language, followed by `Source: interview, <date>`; the frontmatter `last_reviewed` SHALL become today. The entry SHALL become `answered` with the doc path and section as the "Resolved" result. The skill SHALL change nothing else in the doc.
+An answer SHALL replace the entry's open marker in the target section, the `Open question: <id> ...` line and in vision and concept the `Not yet documented.` line above it, with the user's words, rephrased without additions and translated into the doc's language, followed by `Source: interview, <date>`. For a glossary entry the words SHALL go into the `Not yet documented.` cells the entry marks, `interview, <date>` into those rows' Evidence cells, and the pointer line SHALL be removed. The frontmatter `last_reviewed` SHALL become today. The entry SHALL become `answered` with the doc path and section as the "Resolved" result. The skill SHALL change nothing else in the doc.
 
 #### Scenario: Strategy answered
 - **WHEN** the user answers `concept-1` with "We import bank CSVs and match them to open invoices"

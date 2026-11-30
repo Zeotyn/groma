@@ -99,7 +99,7 @@ Format: [MADR 4.0](https://adr.github.io/madr/). File names: `NNNN-kebab-title.m
 | [0085](0085-ask-a-fixed-capped-set-of-doc-questions.md) | Ask a fixed, capped set of doc questions | proposed | 2026-11-30 |
 | [0086](0086-keep-doc-questions-in-the-existing-file-one-group-per-target-doc.md) | Keep doc questions in the existing file, one group per target doc | proposed | 2026-11-30 |
 | [0087](0087-ask-doc-questions-in-a-separate-skill-groma-docs.md) | Ask doc questions in a separate skill `groma-docs` | proposed | 2026-11-30 |
-| [0088](0088-edit-only-the-pointer-line-that-groma-docs-answers.md) | Edit only the pointer line that `groma-docs` answers | proposed | 2026-11-30 |
+| [0088](0088-edit-only-the-pointer-line-that-groma-docs-answers.md) | Edit only the open marker that `groma-docs` answers | proposed | 2026-11-30 |
 | [0089](0089-carry-a-code-map-draft-from-the-survey-to-the-architecture-doc.md) | Carry a code map draft from the survey to the architecture doc | proposed | 2026-11-30 |
 | [0090](0090-check-provenance-with-the-script-doc-provenance-sh.md) | Check provenance with the script `doc-provenance.sh` | proposed | 2026-11-30 |
 

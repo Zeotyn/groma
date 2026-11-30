@@ -308,3 +308,17 @@ swap() { awk -v old="$2" -v new="$3" '!d && $0 == old { print new; d = 1; next }
   [ "$status" -eq 1 ]
   assert_output_contains "open question concept-1 is answered"
 }
+
+@test "path forms: brackets, scopes, line and column, finding anchors pass; 1.5, e.g. do not" {
+  mkdir -p "$D/x"
+  for ev in 'EXTRACTED src/app/[id]/page.tsx:3' 'src/app/(shop)/page.tsx' '@scope/pkg' 'src/a.ts:12:5' 'docs/_groma/findings-2026-11-30.md#3'; do
+    awk -v ev="$ev" '/^\| Create invoices/ { print "| Create invoices | Not yet documented. | " ev " |"; next } 1' "$D/concept.md" > "$D/x/concept.md"
+    run sh "$S" "$Q" "$D/x/concept.md"
+    [ "$status" -eq 1 ] && { echo "rejected: $ev"; return 1; }
+  done
+  for ev in '1.5' 'see e.g. the code'; do
+    awk -v ev="$ev" '/^\| Create invoices/ { print "| Create invoices | Not yet documented. | " ev " |"; next } 1' "$D/concept.md" > "$D/x/concept.md"
+    run sh "$S" "$Q" "$D/x/concept.md"
+    assert_output_contains "row without evidence"
+  done
+}
